@@ -1,0 +1,30 @@
+{
+  "title": "Exhaustive 2-Selmer Distribution, Large 2-Primary Tate-Shafarevich Groups, and High-Rank Congruent Numbers up to 1.6 x 10^11",
+  "description": "Zero-spill 3-tier segmented 64-bit CUDA engine, 15-page manuscript (congruent_160b.pdf), certified dataset of all 97,268,336,220 squarefree congruent number elliptic curves up to 1.6 x 10^11, and 220/220 deterministic PARI/GP 2.19.1 + Python verification suite. Licensed under MIT + NO CLAUDE License (MITNC-1.0); see LICENSE in repository.",
+  "upload_type": "software",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "iowar"
+    }
+  ],
+  "keywords": [
+    "congruent numbers",
+    "elliptic curves",
+    "2-Selmer group",
+    "Monsky matrix",
+    "Tate-Shafarevich group",
+    "Tunnell theorem",
+    "Birch and Swinnerton-Dyer conjecture",
+    "Heath-Brown distribution",
+    "CUDA",
+    "computational number theory"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/iowar/congruent-160b-gpu",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
