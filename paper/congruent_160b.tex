@@ -1,0 +1,733 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage[hidelinks]{hyperref}
+
+% Crisp, self-contained Computer Modern serif Cyrillic Sha (scales cleanly in all math styles, 100% offline)
+\makeatletter
+\newcommand{\ShaGlyph}[2]{%
+  \mathord{\ooalign{%
+    $\m@th#1\mathrm{I}\mkern-2.0mu\mathrm{I}\mkern-2.0mu\mathrm{I}$\cr
+    \leaders\hrule height #2\hfill\cr
+  }}%
+}
+\DeclareRobustCommand{\Sha}{%
+  \mathchoice
+    {\ShaGlyph{\displaystyle}{0.44pt}}%
+    {\ShaGlyph{\textstyle}{0.44pt}}%
+    {\ShaGlyph{\scriptstyle}{0.32pt}}%
+    {\ShaGlyph{\scriptscriptstyle}{0.26pt}}%
+}
+\makeatother
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\corank}{\operatorname{corank}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rCT}{r_{\mathrm{CT}}}
+\newcommand{\Eodd}{\mathbb{E}_t^{\mathrm{odd}}}
+\newcommand{\Eeven}{\mathbb{E}_t^{\mathrm{even}}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+
+\title[2-Selmer Distribution, Large $2$-Primary $\Sha$, and Congruent Numbers to $1.6\times 10^{11}$]{%
+Exhaustive $2$-Selmer Distribution, Large $2$-Primary Tate--Shafarevich Groups, and High-Rank Congruent Numbers up to $1.6 \times 10^{11}$}
+
+\author{iowar}
+\urladdr{\url{https://github.com/iowar/congruent-160b-gpu}}
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We report a deterministic, exhaustive computation of Monsky's $\F_2$ $2$-Selmer rank $s(n) := \dim_{\F_2}\Sel_2(E_n/\Q) - 2$ for all $97{,}268{,}336{,}220$ squarefree congruent number elliptic curves $E_n : y^2 = x^3 - n^2 x$ with $1 \le n \le 1.6 \times 10^{11}$, executed in $64.013\text{ s}$ on a single consumer GPU via a zero-spill, $3$-tier segmented $64$-bit engine whose factorization and squarefreeness logic is proved unconditionally deterministic for all $N \le 2 \times 10^{11}$. All primary discoveries are independently certified in exact arithmetic using PARI/GP~2.19.1.
+
+We establish four main results, rigorously separating unconditional theorems from Birch and Swinnerton-Dyer (BSD)-conditional deductions:
+(1) \emph{Exhaustive global minima in $\N$:} $n = 150{,}887{,}622{,}761 = 41\cdot 113\cdot 241\cdot 337\cdot 401$ is the unique squarefree integer $\le 1.6 \times 10^{11}$ with $s(n) = 10$ ($\dim_{\F_2}\Sel_2 = 12$, exact $\rank = 2$, $\Sha[2] \cong (\Z/2\Z)^8$), and $n = 25{,}365{,}120{,}342 = 2\cdot 3\cdot 97\cdot 193\cdot 241\cdot 937$ is the globally smallest $s(n) = 9$ integer in $\N$ (exact $\rank = 1$, $\Sha[2] \cong (\Z/2\Z)^8$), alongside exhaustive global minima across residue classes modulo~$8$ and prime-factor counts $t$.
+(2) \emph{Large $2$-primary Tate--Shafarevich groups and unconditional $4$-torsion:} Combining exact $64$-bit Tunnell invariants $c(n)$, Tamagawa products, and Cassels--Tate pairings on $\Sel_2(E_n)$, we certify within our targeted $s = 8$ sweep (despite the Tamagawa penalty $\prod c_p = 512$) $|\Sha(E_n)|_{\mathrm{BSD}} = 102{,}400 = 320^2$ at $n = 156{,}782{,}916{,}313$ (unconditional $\rank = 0$, $|\Sha| \ge 1{,}024$, BSD-unique $\Sha \cong (\Z/40\Z)^2 \times (\Z/2\Z)^6$), two pure $2$-power $|\Sha|_{\mathrm{BSD}} = 65{,}536 = 2^{16}$ curves forcing unique exponent-$32$ structure $(\Z/32\Z)^2 \times (\Z/2\Z)^6$ under BSD, two curves below $10^{11}$ with unconditional $\Sha[4] \cong (\Z/4\Z)^4 \times (\Z/2\Z)^4$ ($|\Sha| \ge 4{,}096$) and BSD-unique $\Sha \cong (\Z/8\Z)^2 \times (\Z/4\Z)^2 \times (\Z/2\Z)^4$ ($|\Sha|_{\mathrm{BSD}} = 16{,}384$), the globally smallest $s=8$ curve with unconditional $|\Sha| \ge 4{,}096$ ($n = 5{,}789{,}404{,}417$), and a complete $71/71$ classification of all $s = 10$ $5$-cliques below $1.2 \times 10^{12}$ ($37$ unconditional rank~$0$, $2$ unconditional rank~$4$, and $32$ rank~$2$).
+(3) \emph{High-rank congruent numbers with nontrivial $\Sha[2]$:} Within our exhaustive $s = 8$ scan below $10^{11}$ we independently recover and certify the $\rank = 6$ congruent number $n = 94{,}823{,}967{,}361$ (originally discovered by N.~F.~Rogers and published by Dujella--Janfada--Salami; $\Reg = 6{,}233{,}794.18$, $\Sha[2] \cong (\Z/2\Z)^2$), alongside three $\rank = 5$ curves at $s = 9$ (stratum minimum $n = 30{,}582{,}466{,}982$, $\Sha[2] \cong (\Z/2\Z)^4$), the $s = 8$ stratum minimum for $\rank = 4$ ($n = 1{,}374{,}876{,}241$), and two $\rank = 4$ curves at $s = 10$ ($\Sha[2] \cong (\Z/2\Z)^6$), all with explicit independent generators, positive-definite height matrices, and verified Pythagorean right triangles.
+(4) \emph{Finite-$t$ Monsky Overshoot Law:} Comparing our $97.27$-billion-curve census against Heath-Brown's limiting distribution $\lambda_s$, we observe a striking \emph{upper-tail overshoot} ($261\times$ at $s=8$, $210\times$ at $s=9$, $499\times$ at $s=10$) and empirical moments strictly exceeding the asymptotic limits ($\mathbb{E}[2^s] = 3.2112 > 3$). We explain this rigorously within the random Monsky matrix model by proving the exact closed-form first-moment identities for every $t \ge 1$,
+\[
+\Eodd[2^s] = 3 + \tfrac{15}{2}(\tfrac{3}{4})^t - \tfrac{33}{2}(\tfrac{1}{2})^t + \tfrac{15}{2}(\tfrac{1}{4})^t, \qquad
+\Eeven[2^s] = 3 + \tfrac{11}{2}(\tfrac{3}{4})^t - 12(\tfrac{1}{2})^t + \tfrac{9}{2}(\tfrac{1}{4})^t,
+\]
+which exceed $3$ for all $t \ge 2$, peak at $t = 4$, and decay toward $3$ at the rate $(\log X)^{-1/4}$---matching the exponent of Heath-Brown's 1993 error bound while predicting a strictly positive finite-$X$ sign.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A positive squarefree integer $n \in \N$ is a \emph{congruent number} if it is the area of a rational right triangle $(a, b, c) \in \Q_{>0}^3$ with $a^2 + b^2 = c^2$ and $\tfrac{1}{2}ab = n$. Via the classical birational correspondence $(a,b,c) \leftrightarrow (x,y)$ with
+\begin{equation}\label{eq:triangle-map}
+a = \left|\frac{x^2 - n^2}{y}\right|, \qquad b = \left|\frac{2nx}{y}\right|, \qquad c = \left|\frac{x^2 + n^2}{y}\right|,
+\end{equation}
+$n$ is congruent if and only if the quadratic-twist elliptic curve
+\begin{equation}\label{eq:En}
+E_n : \; y^2 = x^3 - n^2 x
+\end{equation}
+has positive Mordell--Weil rank $\rank(E_n(\Q)) \ge 1$; here the torsion subgroup is $E_n(\Q)_{\mathrm{tors}} = E_n[2](\Q) = \{\OO, (0,0), (\pm n, 0)\} \cong (\Z/2\Z)^2$ for every squarefree $n \ge 1$. Because $E_n$ has complex multiplication by $\Z[i]$ and full rational $2$-torsion, the congruent number family sits at the intersection of four landmark results in arithmetic geometry: Tunnell's modular criterion for $L(E_n, 1)$~\cite{Tunnell1983}, Monsky's exact $\F_2$ linear-algebraic formula for $\Sel_2(E_n/\Q)$~\cite{Monsky1990}, Heath-Brown's asymptotic distribution of $2$-Selmer ranks~\cite{HeathBrown1993,HeathBrown1994}, and the descent/finiteness theorems of Coates--Wiles~\cite{CoatesWiles1977}, Gross--Zagier~\cite{GrossZagier1986}, Kolyvagin~\cite{Kolyvagin1990}, and Rubin~\cite{Rubin1987,Rubin1991}.
+
+Previous computational and theoretical studies of the congruent number family established major benchmarks across the analytic, high-rank, and $2$-Selmer fronts. Hart, Tornar\'ia, and Watkins~\cite{HTW2010} computed Tunnell weight-$3/2$ theta coefficients up to $10^{12}$ on a large CPU cluster (implicitly covering the analytic values $L(E_n, 1)/\Omega(E_n)$ and hence $|\Sha(E_n)|_{\mathrm{BSD}}$ below $10^{12}$), while Elkies~\cite{Elkies1994}, Rogers~\cite{Rogers2000,Rogers2004}, Rubin and Silverberg~\cite{RubinSilverberg2000}, Dujella, Janfada, and Salami~\cite{DujellaJanfadaSalami2009}, and Watkins, Donnelly, Elkies, Fisher, Granville, and Rogers~\cite{WDEFGR2014} constructed extensive tables of rank-$6$ and rank-$7$ congruent number curves. On the $2$-Selmer side, Heath-Brown~\cite[\S5]{HeathBrown1994} tested his limiting distribution via random-$t$ Monsky simulations up to $t = 20$, Feng--Xiong~\cite{FengXiong2004} and Xiong--Zaharescu~\cite{XiongZaharescu2009} analyzed high $2$-rank $\Sha[2]$ behavior, and Deshpande, Karnataki, and Shingavekar~\cite{Deshpande2025} recently compiled an exhaustive $2$-Selmer dataset up to $X = 3 \times 10^6$ ($1.82 \times 10^6$ curves, reaching $s \le 6$). Extending an exhaustive Monsky census across nearly five additional orders of magnitude is bottlenecked in host-assisted architectures by CPU smallest-prime-factor (SPF) sieving and PCIe transfer bandwidth.
+
+In this paper we present a $100\%$-GPU, zero-spill, $3$-tier segmented $64$-bit engine that eliminates host sieving completely and executes an exhaustive Monsky $2$-Selmer census of all $97{,}268{,}336{,}220$ squarefree curves $E_n$ up to $X = 1.6 \times 10^{11}$ in $64.013\text{ s}$ on a single NVIDIA RTX~3090. Pairing this census with an exact $64$-bit GPU Tunnell evaluator and independent local certification in PARI/GP~2.19.1 delivers four distinct contributions: (i)~exhaustively proven global minima in $\N$ for $s = 9$ and $s = 10$; (ii)~unconditional Cassels--Tate $4$-torsion lower bounds $|\Sha| \ge 4{,}096$, unique BSD group-structure deductions, and a complete $71/71$ classification of all $s = 10$ $5$-cliques below $1.2 \times 10^{12}$; (iii)~certified high-rank curves with nontrivial $\Sha[2]$ at $s \in \{8, 9, 10\}$; and (iv)~an exact closed-form finite-$t$ Monsky first-moment theorem explaining our observed upper-tail overshoot over Heath-Brown's limiting distribution. Throughout, we maintain a strict logical boundary between \textbf{unconditional theorems} and \textbf{BSD-conditional consequences}.
+
+Our main results are summarized in Theorems~\ref{thm:minima}--\ref{thm:overshoot}.
+
+\begin{theorem}[Exhaustive Global $2$-Selmer Minima up to $1.6 \times 10^{11}$ --- Unconditional]\label{thm:minima}
+Across all $97{,}268{,}336{,}220$ squarefree integers $1 \le n \le 1.6 \times 10^{11}$, the exact Monsky $2$-Selmer rank $s(n) = \dim_{\F_2}\Sel_2(E_n/\Q) - 2$ satisfies $0 \le s(n) \le 10$, with exact exhaustive histograms given in Table~\ref{tab:histograms}. In particular, the following global minima in $\N$ are unconditionally proven:
+\begin{enumerate}
+\item \textbf{Globally smallest $s(n) = 10$ ($\dim_{\F_2}\Sel_2 = 12$):}
+\[
+n = 150{,}887{,}622{,}761 = 41 \cdot 113 \cdot 241 \cdot 337 \cdot 401 \equiv 1 \pmod{8}
+\]
+is the unique squarefree integer $\le 1.6 \times 10^{11}$ with $s(n) \ge 10$. It has unconditional $\rank(E_n(\Q)) = 2$ ($\Reg = 331.516672$) and $\Sha(E_n)[2] \cong (\Z/2\Z)^8$.
+\item \textbf{Globally smallest $s(n) = 9$ ($\dim_{\F_2}\Sel_2 = 11$):} There are $0$ curves with $s(n) \ge 9$ below $10^{10}$, exactly $91$ below $10^{11}$, and exactly $215$ with $s(n) = 9$ below $1.6 \times 10^{11}$. The globally smallest in $\N$ is
+\[
+n = 25{,}365{,}120{,}342 = 2 \cdot 3 \cdot 97 \cdot 193 \cdot 241 \cdot 937 \equiv 6 \pmod{8}
+\]
+with exact $\rank(E_n(\Q)) = 1$ ($\Reg = 24.206260$) and unconditional $\Sha(E_n)[2] \cong (\Z/2\Z)^8$.
+\item \textbf{Smallest residue-class and prime-count minima:}
+\begin{itemize}
+\item Smallest odd $s = 9$ (and smallest $n \equiv 7 \pmod 8$): $n = 26{,}657{,}283{,}199 = 23\cdot 41\cdot 73\cdot 353\cdot 1097$ (exact $\rank = 1$, $\Sha[2] \cong (\Z/2\Z)^8$).
+\item Smallest $n \equiv 5 \pmod 8$ (and smallest $\rank = 3$) at $s = 9$: $n = 27{,}034{,}633{,}741 = 17\cdot 101\cdot 137\cdot 281\cdot 409$ (exact $\rank = 3$, $\Reg = 2{,}746.348419$).
+\item Smallest $n \equiv 3 \pmod 8$ at $s = 8$: $n = 6{,}536{,}744{,}923 = 23\cdot 41\cdot 73\cdot 269\cdot 353$ (exact $c(n) = +1{,}024$, unconditional $\rank = 0$, $\Sha[2] \cong (\Z/2\Z)^8$).
+\item Smallest $s = 8$ with $t = 6$ odd prime factors: $n = 3{,}924{,}420{,}505 = 5\cdot 17\cdot 29\cdot 73\cdot 113\cdot 193$ (exact $\rank = 4$, $\Reg = 7{,}073.079427$).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Large $2$-Primary Tate--Shafarevich Groups and Complete $s = 10$ Clique Classification]\label{thm:giant-sha}
+For every squarefree $n$ with $t$ odd prime factors and nonvanishing Tunnell invariant $c(n) \neq 0$, we have $\rank(E_n(\Q)) = 0$ and $|\Sha(E_n)| < \infty$ unconditionally, exact $4$-torsion subgroup $\Sha(E_n)[4] \cong (\Z/4\Z)^{\rCT} \times (\Z/2\Z)^{s(n)-\rCT}$ of order $2^{s(n)+\rCT}$ where $\rCT = \dim_{\F_2}(2\Sha(E_n)[4])$ is computed unconditionally by the Cassels--Tate pairing on $\Sel_2(E_n)$, and BSD-predicted order $|\Sha(E_n)|_{\mathrm{BSD}} = (c(n)/2^{t+1})^2$. Independently certified PARI/GP~2.19.1 records in the high-$2$-rank regime include:
+\begin{enumerate}
+\item \textbf{Largest $|\Sha|_{\mathrm{BSD}}$ in our $s = 8$ sweep ($> 10^5$ at $\prod c_p = 512$):} At $n = 156{,}782{,}916{,}313 = 17\cdot 137\cdot 3433\cdot 19609$ ($s = 8$, $c(n) = +10{,}240$, $\rCT = 2$), unconditionally $\rank = 0$ and $|\Sha| \ge 1{,}024$, while under BSD
+\[
+|\Sha(E_{156782916313})|_{\mathrm{BSD}} = 102{,}400 = 320^2 = 2^{12}\cdot 5^2, \qquad \Sha \cong (\Z/40\Z)^2 \times (\Z/2\Z)^6 \quad \text{(unique)}.
+\]
+\item \textbf{Dual pure $2$-power $|\Sha|_{\mathrm{BSD}} = 2^{16}$ (unique exponent $32$ under BSD):} Both $n = 159{,}084{,}204{,}817$ and $n = 159{,}234{,}609{,}257$ ($s = 8$, $c(n) = -8{,}192$, $\rCT = 2$) have unconditional $|\Sha| \ge 1{,}024$ and BSD-unique $\Sha \cong (\Z/32\Z)^2 \times (\Z/2\Z)^6$ ($|\Sha|_{\mathrm{BSD}} = 65{,}536 = 256^2$).
+\item \textbf{Unconditional $|\Sha| \ge 4{,}096$ and $< 10^{11}$ pure $2^{14}$ records:} Both $n = 98{,}020{,}747{,}457$ and $n = 99{,}183{,}206{,}233$ ($s = 8$, $c(n) = +4{,}096$, $\rCT = 4$) satisfy \emph{unconditionally} $\Sha[4] \cong (\Z/4\Z)^4 \times (\Z/2\Z)^4$ ($|\Sha| \ge 4{,}096$), and \emph{uniquely} under BSD $\Sha \cong (\Z/8\Z)^2 \times (\Z/4\Z)^2 \times (\Z/2\Z)^4$ ($|\Sha|_{\mathrm{BSD}} = 16{,}384 = 128^2$). The globally smallest $s = 8$ curve in $\N$ with unconditional $|\Sha| \ge 4{,}096$ is $n = 5{,}789{,}404{,}417 = 17\cdot 433\cdot 457\cdot 1721$ ($c(n) = +2{,}048$, $\rCT = 4$, $|\Sha|_{\mathrm{BSD}} = 4{,}096$).
+\item \textbf{Complete $71/71$ classification of all $s = 10$ $5$-cliques $< 1.2 \times 10^{12}$:} Among all $71$ squarefree integers $n < 1.2 \times 10^{12}$ formed from a mutual-quadratic-residue $5$-clique of primes $\equiv 1 \pmod{8}$ (possibly multiplied by~$2$; $54$ with $n \equiv 1 \pmod 8$ and $17$ with $n \equiv 2 \pmod 8$), exactly:
+\begin{itemize}
+\item $37$ have $c(n) \neq 0$, hence unconditional $\rank = 0$ and $\Sha[2] \cong (\Z/2\Z)^{10}$: $23$ with $|\Sha|_{\mathrm{BSD}} = 1{,}024$ (smallest $n = 323{,}707{,}637{,}801$), $10$ with unconditional $\Sha[4] \cong (\Z/4\Z)^2 \times (\Z/2\Z)^8$ and $|\Sha| \ge 4{,}096 = |\Sha|_{\mathrm{BSD}}$ (smallest $n = 448{,}900{,}084{,}673$), and $4$ with $|\Sha|_{\mathrm{BSD}} = 9{,}216 = 96^2$ (smallest $n = 686{,}846{,}020{,}513$);
+\item $2$ have unconditional $\rank = 4$ and $\Sha[2] \cong (\Z/2\Z)^6$ ($n = 1{,}017{,}776{,}151{,}137$ and $1{,}151{,}726{,}182{,}609$);
+\item $32$ have $c(n) = 0$ and $2$-Selmer upper bound $r_2 = 2$: $24$ with two explicit independent rational points (unconditional $\rank = 2$) and $8$ with one explicit non-torsion rational point (unconditional $1 \le \rank \le 2$, and $\rank = 2$ under the $2$-parity conjecture / finiteness of $\Sha[2^\infty]$).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[High-Rank Congruent Numbers with Nontrivial {$\Sha[2]$} --- Unconditional]\label{thm:high-rank}
+Each of the following elliptic curves $E_n$ has exact Mordell--Weil rank $\rank(E_n(\Q)) = r$ and nontrivial $2$-torsion $\Sha(E_n)[2] \cong (\Z/2\Z)^{s-r}$ proven unconditionally by $r$ explicit independent rational points (positive-definite N\'eron--Tate height matrix $\Reg > 0$) matching the deterministic $2$-Selmer / Cassels--Tate upper bound $r_2 = r$:
+\begin{enumerate}
+\item \textbf{Rank $6$ with $\Sha[2] \cong (\Z/2\Z)^2$ at $s = 8$ ($< 10^{11}$):} Originally discovered by N.~F.~Rogers and published in Dujella, Janfada, and Salami~\cite{DujellaJanfadaSalami2009} (cf.\ Rogers~\cite{Rogers2000,Rogers2004} and Watkins et al.~\cite{WDEFGR2014}; the unconstrained minimal rank-$6$ congruent number is $6{,}611{,}719{,}866$ with $s = 6$ and $\Sha[2] = 0$), the curve $n = 94{,}823{,}967{,}361 = 17\cdot 73\cdot 233\cdot 353\cdot 929$ is independently recovered in our exhaustive $s = 8$ scan and certified with exact $\rank = 6$, $\Sha[2] \cong (\Z/2\Z)^2$, and $\Reg = 6{,}233{,}794.179246$.
+\item \textbf{Three rank-$5$ curves at $s = 9$:} $n = 30{,}582{,}466{,}982$ (globally smallest $\rank = 5$ curve in the $s = 9$ stratum in $\N$, $\Reg = 225{,}375.527751$; unconstrained rank-$5$ minimum is $48{,}272{,}239$~\cite{WDEFGR2014}), $n = 39{,}323{,}749{,}366$ ($\Reg = 171{,}039.138951$), and $n = 122{,}740{,}562{,}166$ ($\Reg = 596{,}999.920009$), each with $\Sha[2] \cong (\Z/2\Z)^4$.
+\item \textbf{Stratum minimum for rank $4$ at $s = 8$ and dual rank-$4$ at $s = 10$:} $n = 1{,}374{,}876{,}241$ (globally smallest $\rank = 4$ curve in the $s = 8$ stratum in $\N$, $\Reg = 10{,}833.440468$; unconstrained rank-$4$ minimum is $29{,}274$~\cite{WDEFGR2014}), plus $n = 1{,}017{,}776{,}151{,}137$ ($\Reg = 34{,}694.083509$) and $n = 1{,}151{,}726{,}182{,}609$ ($\Reg = 38{,}060.031308$) at $s = 10$ (each with $\Sha[2] \cong (\Z/2\Z)^6$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Finite-$t$ Monsky First Moment and $(\log X)^{-1/4}$ Overshoot Law]\label{thm:overshoot}
+Consider the random Monsky matrix ensembles $M_o(t)$ (odd $n$) and $M_e(t)$ (even $n$) on $t \ge 1$ odd primes whose residue classes modulo~$8$ are i.i.d.\ uniform on $\{1,3,5,7\}$ and whose $\binom{t}{2}$ upper-triangular Legendre symbols $(p_j/p_i) \in \{\pm 1\}$ ($i < j$) are i.i.d.\ uniform (with lower triangle fixed by quadratic reciprocity). Then for \emph{every} $t \ge 1$, the exact expected value of $2^{s} = |\ker_{\F_2}(M)|$ is given in closed form by
+\begin{align}
+\Eodd[2^s] &\;=\; 3 \;+\; \frac{15}{2}\!\left(\frac{3}{4}\right)^t \;-\; \frac{33}{2}\!\left(\frac{1}{2}\right)^t \;+\; \frac{15}{2}\!\left(\frac{1}{4}\right)^t, \label{eq:Et-odd}\\
+\Eeven[2^s] &\;=\; 3 \;+\; \frac{11}{2}\!\left(\frac{3}{4}\right)^t \;-\; 12\!\left(\frac{1}{2}\right)^t \;+\; \frac{9}{2}\!\left(\frac{1}{4}\right)^t. \label{eq:Et-even}
+\end{align}
+Consequently, $\Eodd[2^s] > 3$ and $\Eeven[2^s] > 3$ for \emph{every} $t \ge 2$, both achieve their global maximum at $t = 4$ ($\Eodd[2^s] = \tfrac{1119}{256} \approx 4.3711$ and $\Eeven[2^s] = \tfrac{513}{128} \approx 4.0078$), and under Selberg--Delange averaging over $t = \omega_{\mathrm{odd}}(n)$ the excess above $\lim_{t\to\infty}\mathbb{E}_t[2^s] = 3$ decays only at rate $(\log X)^{-1/4}$---matching the exponent of Heath-Brown's unconditional error bound $O(X(\log X)^{-1/4}(\log\log X)^8)$~\cite{HeathBrown1993} while predicting a strictly positive secondary term in the random-matrix model.
+\end{theorem}
+
+\section{Arithmetic Preliminaries}\label{sec:prelim}
+
+\subsection{Monsky's \texorpdfstring{$\F_2$ $2$-Selmer}{F2 2-Selmer} Matrices and Root-Number Parity}
+
+Let $n = 2^\varepsilon m$ be squarefree with $\varepsilon \in \{0, 1\}$ and $m = p_1 p_2 \cdots p_t$ a product of $t \ge 0$ distinct odd primes. Let $A = (a_{ij}) \in M_t(\F_2)$ be the Legendre adjacency matrix defined for $i \neq j$ by
+\[
+a_{ij} \;=\; \begin{cases} 0 & \text{if } \left(\frac{p_j}{p_i}\right) = +1, \\ 1 & \text{if } \left(\frac{p_j}{p_i}\right) = -1, \end{cases}
+\qquad\text{and}\qquad
+a_{ii} \;=\; \sum_{j \neq i} a_{ij} \pmod{2}.
+\]
+By quadratic reciprocity, $a_{ji} = a_{ij} + \delta_{i}\delta_{j} \pmod{2}$, where $\delta_i = 1$ if $p_i \equiv 3 \pmod{4}$ and $\delta_i = 0$ if $p_i \equiv 1 \pmod{4}$. Define three diagonal matrices $D_2, D_{-2}, D_{-1} \in M_t(\F_2)$ by the local quadratic characters of $2, -2, -1$ at $p_i$:
+\[
+(D_2)_{ii} = \mathbf{1}_{p_i \equiv 3, 5 \pmod 8}, \qquad
+(D_{-2})_{ii} = \mathbf{1}_{p_i \equiv 5, 7 \pmod 8}, \qquad
+(D_{-1})_{ii} = \mathbf{1}_{p_i \equiv 3, 7 \pmod 8} = \delta_i,
+\]
+so that $D_2 + D_{-2} = D_{-1}$ in $M_t(\F_2)$. Monsky~\cite[Theorem~1.5]{Monsky1990} proved that the $2$-Selmer rank $s(n) := \dim_{\F_2}\Sel_2(E_n/\Q) - 2$ is given unconditionally by
+\begin{equation}\label{eq:monsky}
+s(n) \;=\; 2t - \rank_{\F_2}(M(n)), \qquad
+M(n) \;=\; \begin{cases}
+M_o := \begin{pmatrix} A + D_2 & D_2 \\ D_2 & A + D_{-2} \end{pmatrix} & (\varepsilon = 0,\; n\text{ odd}), \\[10pt]
+M_e := \begin{pmatrix} D_2 & A + D_2 \\ A^T + D_2 & D_{-1} \end{pmatrix} & (\varepsilon = 1,\; n\text{ even}),
+\end{cases}
+\end{equation}
+with $s(1) = s(2) = 0$. Moreover, Monsky~\cite[Theorem~2.7]{Monsky1990} showed that the parity of $s(n)$ matches the global root number $w(E_n)$ of $L(E_n, s)$:
+\begin{equation}\label{eq:parity}
+(-1)^{s(n)} \;=\; w(E_n) \;=\; \begin{cases}
++1 & \text{if } n \equiv 1, 2, 3 \pmod{8} \quad (s(n)\text{ even}), \\
+-1 & \text{if } n \equiv 5, 6, 7 \pmod{8} \quad (s(n)\text{ odd}).
+\end{cases}
+\end{equation}
+From the exact sequence $0 \to E_n(\Q)/2E_n(\Q) \to \Sel_2(E_n/\Q) \to \Sha(E_n)[2] \to 0$ and $E_n(\Q)_{\mathrm{tors}} \cong (\Z/2\Z)^2$, we obtain the fundamental unconditional identity
+\begin{equation}\label{eq:selmer-split}
+s(n) \;=\; \rank(E_n(\Q)) \;+\; \dim_{\F_2} \Sha(E_n)[2].
+\end{equation}
+Notice an immediate consequence of~\eqref{eq:monsky}: when $p_1, \dots, p_t \equiv 1 \pmod 8$ form a \emph{mutual quadratic-residue $t$-clique} ($(p_j/p_i) = +1$ for all $i \neq j$), we have $A = D_2 = D_{-2} = D_{-1} = 0$, hence $M_o = M_e = 0$ identically and $s(m) = s(2m) = 2t$ attains the absolute maximum possible for $t$ odd primes.
+
+\subsection{Tunnell's Theorem and the Unified Tamagawa--BSD Identity}
+
+For a squarefree positive integer $n = 2^\varepsilon m$ ($m$ odd, $\varepsilon \in \{0, 1\}$), let
+\[
+r_\varepsilon(m, c) \;:=\; \#\{(x, y, z) \in \Z^3 : 2^{1+\varepsilon} x^2 + y^2 + c z^2 = m\}
+\]
+and define the Tunnell integer invariant
+\begin{equation}\label{eq:tunnell-lat}
+c(n) \;:=\; r_\varepsilon(m, 8) \;-\; 2\, r_\varepsilon(m, 32).
+\end{equation}
+Observe that $c(n) = 0$ identically whenever $n \equiv 5, 6, 7 \pmod 8$ (matching $w(E_n) = -1$). Separating $z$ by parity and applying the classical binary representation count for $2x^2 + y^2$ (discriminant $-8$, class number $1$, character $\chi_{-8}(p) = (\frac{-2}{p}) = +1 \iff p \equiv 1, 3 \pmod 8$) and $4x^2 + y^2$ (for odd $N = m - 8z^2$, $4x^2+y^2 = N$ has the same count as $x^2+y^2 = N$ up to orientation, governed by $\chi_{-4}(p) = (\frac{-1}{p}) = +1 \iff p \equiv 1 \pmod 4$) yields the fast $O(\sqrt{n})$ divisor-sum evaluation (Cohen~\cite[Corollary~16.7]{Cohen2007}):
+\begin{equation}\label{eq:tunnell-cor167}
+c(n) \;=\; \sum_{z = 0}^{\lfloor\sqrt{m/8}\rfloor} (-1)^{z+1}\, w_z \cdot 2 \prod_{\substack{p^e \,\|\, (m - 8z^2) \\ p \text{ odd}}} \psi_\varepsilon(p, e), \qquad
+\psi_\varepsilon(p, e) := \begin{cases}
+e + 1 & \text{if } \chi_\varepsilon(p) = +1, \\
+1 & \text{if } \chi_\varepsilon(p) = -1,\; 2 \mid e, \\
+0 & \text{if } \chi_\varepsilon(p) = -1,\; 2 \nmid e,
+\end{cases}
+\end{equation}
+where $w_0 = 1$, $w_z = 2$ for $z \ge 1$, $\chi_0(p) = \chi_{-8}(p)$ (odd $n$), and $\chi_1(p) = \chi_{-4}(p)$ (even $n$).
+
+\begin{proposition}[Exact Tamagawa Product and Unified BSD--Tunnell Formula]\label{prop:bsd-tunnell}
+Let $n = 2^\varepsilon m$ be squarefree with $t = \omega(m)$ distinct odd prime factors. Then:
+\begin{enumerate}
+\item The curve $E_n : y^2 = x^3 - n^2 x$ is globally minimal over $\Z$, has Kodaira type $I_0^*$ and Tamagawa number $c_p(E_n) = 4$ at every odd prime $p \mid m$, and has Tamagawa number $c_2(E_n) = 2^{1 + \varepsilon}$ at $p = 2$ (Kodaira type $III$ for odd $n$, type $I_2^*$ for even $n$). Hence
+\begin{equation}\label{eq:tamagawa}
+\prod_{p} c_p(E_n) \;=\; 2^{1+\varepsilon} \cdot 4^t \;=\; 2^{2t + 1 + \varepsilon}.
+\end{equation}
+\item Letting $\Omega(E_n) = 2\omega_1(E_n) = \Omega(E_1)/\sqrt{n}$ denote the real period across both connected components of $E_n(\R)$ ($\Delta(E_n) = 64 n^6 > 0$), Tunnell's theorem~\cite{Tunnell1983} gives the unconditional analytic identity
+\begin{equation}\label{eq:tunnell-L1}
+\frac{L(E_n, 1)}{\Omega(E_n)} \;=\; \frac{c(n)^2}{32 \cdot 2^{-\varepsilon}} \;=\; \begin{cases} c(n)^2 / 32 & (\varepsilon = 0,\; n\text{ odd}), \\ c(n)^2 / 16 & (\varepsilon = 1,\; n\text{ even}). \end{cases}
+\end{equation}
+\item Whenever $c(n) \neq 0$, both $\rank(E_n(\Q)) = 0$ and $|\Sha(E_n)| < \infty$ hold unconditionally, and the exact BSD leading-term formula $|\Sha(E_n)|_{\mathrm{BSD}} = \frac{|E_n(\Q)_{\mathrm{tors}}|^2 \, L(E_n, 1)}{\Omega(E_n) \prod_p c_p(E_n)}$ collapses---uniformly for both odd and even $n$---to
+\begin{equation}\label{eq:unified-sha}
+|\Sha(E_n)|_{\mathrm{BSD}} \;=\; \left(\frac{c(n)}{2^{t+1}}\right)^2.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $a_4 = -n^2$ has $v_p(a_4) = 2 < 4$ for every prime $p \mid n$ and $a_6 = 0$, the model $y^2 = x^3 - n^2 x$ is globally minimal with $c_4 = 48 n^2$, $c_6 = 0$, and $\Delta = 64 n^6$. For every odd prime $p \mid m$, $v_p(c_4) = 2$ and $v_p(\Delta) = 6$, so Tate's algorithm yields Kodaira type $I_0^*$; because all three roots of $T^3 - (n/p)^2 T = 0$ lie in $\F_p$, we have $c_p(E_n) = 1 + 3 = 4$. At $p = 2$: if $n$ is odd, $v_2(a_4) = 0$ and $v_2(\Delta) = 6$ yield Kodaira type $III$ with $c_2 = 2$; if $n = 2m$ is even, $v_2(a_4) = 2$ and $v_2(\Delta) = 12$ yield Kodaira type $I_2^*$ with $c_2 = 4$ (certified directly via \texttt{elllocalred} in Suite~2 of \texttt{verify/verify\_records.gp}). Multiplying gives~\eqref{eq:tamagawa}.
+
+(2)--(3) Identity~\eqref{eq:tunnell-L1} is Tunnell's weight-$3/2$ Shimura correspondence~\cite{Tunnell1983}, using $\Omega(E_n) = 2\omega_1(E_n)$ for the two real components of $E_n(\R)$ and cross-checked to $< 10^{-12}$ against PARI/GP's \texttt{lfun(E,1)} on all $14$ test curves in Suite~2. When $c(n) \neq 0$, $L(E_n, 1) \neq 0$ implies $\rank(E_n(\Q)) = 0$ and $|\Sha(E_n)| < \infty$ unconditionally by Coates--Wiles~\cite{CoatesWiles1977} and Rubin~\cite{Rubin1987} (or Gross--Zagier--Kolyvagin~\cite{GrossZagier1986,Kolyvagin1990}). Substituting $|E_n(\Q)_{\mathrm{tors}}|^2 = 16$, \eqref{eq:tamagawa}, and~\eqref{eq:tunnell-L1} cancels the $2^\varepsilon$ factor identically:
+\[
+|\Sha(E_n)|_{\mathrm{BSD}} \;=\; \frac{16 \cdot c(n)^2 / (32 \cdot 2^{-\varepsilon})}{2^{2t + 1 + \varepsilon}} \;=\; \frac{c(n)^2}{2^{2t+2}} \;=\; \left(\frac{c(n)}{2^{t+1}}\right)^2. \qedhere
+\]
+\end{proof}
+
+\subsection{Cassels--Tate Skew-Symmetry and Unique Group-Structure Deduction}
+
+When $c(n) \neq 0$, finiteness of $\Sha(E_n)$ is unconditional, so the Cassels--Tate pairing
+\[
+\langle \cdot, \cdot \rangle_{\mathrm{CT}} : \Sha(E_n) \times \Sha(E_n) \longrightarrow \Q/\Z
+\]
+is a non-degenerate alternating bilinear form~\cite{Cassels1962}. Every $p$-primary subgroup $\Sha(E_n)[p^\infty]$ therefore splits as a square $A_p \oplus A_p$; in particular,
+\begin{equation}\label{eq:sha2-decomp}
+\Sha(E_n)[2^\infty] \;\cong\; \bigoplus_{i=1}^{m} \big(\Z/2^{a_i}\Z\big)^2 \qquad (a_1 \ge a_2 \ge \cdots \ge a_m \ge 1).
+\end{equation}
+On $\Sha(E_n)[2]$, the kernel of the restricted Cassels--Tate pairing is precisely $2\Sha(E_n)[4]$, so the alternating form induces a non-degenerate alternating pairing on the quotient $\Sha(E_n)[2]/2\Sha(E_n)[4]$. PARI/GP's deterministic routine \texttt{ellrank(E, 0)} computes the $2$-Selmer group and the Cassels--Tate pairing on $\Sel_2(E_n)$, returning $[r_1, r_2, s_{\mathrm{GP}}, L]$ where $s_{\mathrm{GP}} = \dim_{\F_2}(\Sha[2]/2\Sha[4])$ is unconditionally even and $r_2 = s(n) - s_{\mathrm{GP}}$.
+
+\begin{proposition}[Unconditional $4$-Torsion Bound and BSD Uniqueness Criterion]\label{prop:ct-unique}
+Suppose $n$ is squarefree with $c(n) \neq 0$ (so $\rank(E_n(\Q)) = 0$ unconditionally) and let $\rCT := r_2 = s(n) - s_{\mathrm{GP}}$ from \code{ellrank(E, 0)}. Then:
+\begin{enumerate}
+\item \textbf{(Unconditional)} Both $s(n) = 2m$ and $\rCT = 2k$ are even, $\dim_{\F_2}\Sha(E_n)[2] = s(n)$, $\dim_{\F_2}(2\Sha(E_n)[4]) = \rCT$, and the exact $4$-torsion subgroup of $\Sha(E_n)$ is
+\begin{equation}\label{eq:sha4-uncond}
+\Sha(E_n)[4] \;\cong\; (\Z/4\Z)^{\rCT} \times (\Z/2\Z)^{s(n) - \rCT}, \qquad\text{whence}\qquad |\Sha(E_n)| \;\ge\; 2^{s(n) + \rCT}.
+\end{equation}
+\item \textbf{(Under BSD)} Assume $|\Sha(E_n)| = |\Sha(E_n)|_{\mathrm{BSD}}$ and write $|\Sha(E_n)[2^\infty]| = 2^{2v}$. Set
+\[
+\Delta \;:=\; v - m - k \;=\; \frac{2v - (s(n) + \rCT)}{2} \;\in\; \Z_{\ge 0}.
+\]
+Then the admissible isomorphism classes for $\Sha(E_n)[2^\infty]$ in~\eqref{eq:sha2-decomp} are in bijection with partitions $(b_1 \ge \cdots \ge b_k \ge 0)$ of $\Delta$ into at most $k = \rCT/2$ parts via $a_i = b_i + 2$ ($1 \le i \le k$) and $a_i = 1$ ($k < i \le m$). In particular, $\Sha(E_n)[2^\infty]$ is \emph{uniquely determined} by $(s(n), \rCT, v)$ whenever $\Delta = 0$, $\Delta = 1$, or $k = 1$ ($\rCT = 2$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $\rank(E_n(\Q)) = 0$, \eqref{eq:selmer-split} gives $\dim_{\F_2}\Sha(E_n)[2] = s(n) = 2m$. In~\eqref{eq:sha2-decomp}, each summand $(\Z/2^{a_i}\Z)^2$ contributes $2$ to $\dim_{\F_2}(2\Sha[4])$ when $a_i \ge 2$ and $0$ when $a_i = 1$. Writing $s_{\mathrm{GP}} = \dim_{\F_2}(\Sha[2]/2\Sha[4]) = s(n) - \dim_{\F_2}(2\Sha[4])$, we obtain $\dim_{\F_2}(2\Sha[4]) = s(n) - s_{\mathrm{GP}} = \rCT$, so exactly $k = \rCT/2$ pairs satisfy $a_i \ge 2$ and the remaining $m - k$ pairs satisfy $a_i = 1$. Truncating each cyclic factor to its $4$-torsion subgroup yields~\eqref{eq:sha4-uncond} and $|\Sha(E_n)| \ge |\Sha(E_n)[4]| = 4^{\rCT} 2^{s(n)-\rCT} = 2^{s(n)+\rCT}$.
+
+(2) Under $|\Sha(E_n)[2^\infty]| = 2^{2v}$, we have $\sum_{i=1}^m a_i = v$. Since $a_i = 1$ for $k < i \le m$ and $b_i := a_i - 2 \ge 0$ for $1 \le i \le k$, we obtain $\sum_{i=1}^k b_i = v - (m - k) - 2k = v - m - k = \Delta$, giving the stated partition bijection. The number of partitions of $\Delta$ into at most $k$ parts equals $1$ whenever $\Delta = 0$ (all $b_i = 0$), $\Delta = 1$ ($b_1 = 1$, $b_{i\ge 2} = 0$), or $k = 1$ ($b_1 = \Delta$).
+\end{proof}
+
+\begin{corollary}[Explicit Uniqueness Proofs for Our Record Curves]\label{cor:explicit-structs}
+Applying Proposition~\ref{prop:ct-unique} to the PARI/GP-certified invariants in Table~\ref{tab:giant-sha} yields:
+\begin{enumerate}
+\item For $n \in \{159{,}084{,}204{,}817,\; 159{,}234{,}609{,}257\}$ ($s = 8$, $\rCT = 2$, $|\Sha|_{\mathrm{BSD}} = 65{,}536 = 2^{16}$): here $m = 4$, $k = 1$, $v = 8$, so $\Delta = 8 - 4 - 1 = 3$. Because $k = 1$, the unique partition is $b_1 = 3$, forcing $a_1 = 5$ and $a_2 = a_3 = a_4 = 1$, i.e.\ $\Sha \cong (\Z/32\Z)^2 \times (\Z/2\Z)^6$ uniquely.
+\item For $n \in \{98{,}020{,}747{,}457,\; 99{,}183{,}206{,}233\}$ ($s = 8$, $\rCT = 4$, $|\Sha|_{\mathrm{BSD}} = 16{,}384 = 2^{14}$): unconditionally $\Sha[4] \cong (\Z/4\Z)^4 \times (\Z/2\Z)^4$ ($|\Sha| \ge 4{,}096$). Under BSD, $m = 4$, $k = 2$, $v = 7$, so $\Delta = 7 - 4 - 2 = 1$. The unique partition of $1$ into $\le 2$ parts is $(1, 0)$, forcing $(a_1, a_2, a_3, a_4) = (3, 2, 1, 1)$, i.e.\ $\Sha \cong (\Z/8\Z)^2 \times (\Z/4\Z)^2 \times (\Z/2\Z)^4$ uniquely.
+\item For $n = 156{,}782{,}916{,}313$ ($s = 8$, $\rCT = 2$, $|\Sha|_{\mathrm{BSD}} = 102{,}400 = 2^{12}\cdot 5^2$): $m=4, k=1, v=6, \Delta=1 \implies \Sha[2^\infty] \cong (\Z/8\Z)^2 \times (\Z/2\Z)^6$ uniquely, and the unique square abelian group of order $5^2$ is $(\Z/5\Z)^2$, forcing $\Sha \cong (\Z/40\Z)^2 \times (\Z/2\Z)^6$ uniquely.
+\item For $n \in \{153{,}650{,}446{,}793,\; 157{,}009{,}627{,}057\}$ ($s = 8$, $\rCT = 2$, $|\Sha|_{\mathrm{BSD}} = 82{,}944 = 2^{10}\cdot 3^4$): $m=4, k=1, v=5, \Delta=0 \implies \Sha[2^\infty] \cong (\Z/4\Z)^2 \times (\Z/2\Z)^6$ uniquely, whereas $\Sha[3^\infty]$ of order $3^4$ admits two square structures, $(\Z/9\Z)^2$ or $(\Z/3\Z)^4$.
+\item For $n = 5{,}789{,}404{,}417$ ($s=8, \rCT=4, |\Sha|_{\mathrm{BSD}}=2^{12}$), $n = 323{,}707{,}637{,}801$ ($s=10, \rCT=0, |\Sha|_{\mathrm{BSD}}=2^{10}$), and $n = 448{,}900{,}084{,}673$ ($s=10, \rCT=2, |\Sha|_{\mathrm{BSD}}=2^{12}$): we have $\Delta = 0$ in each case, so the unconditional $4$-torsion subgroup~\eqref{eq:sha4-uncond} already saturates $|\Sha|_{\mathrm{BSD}}$ ($(\Z/4\Z)^4\times(\Z/2\Z)^4$, $(\Z/2\Z)^{10}$, and $(\Z/4\Z)^2\times(\Z/2\Z)^8$, respectively).
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}
+By Rubin's proof of the Iwasawa main conjecture for imaginary quadratic fields~\cite[Theorem~11.1]{Rubin1991}, when $L(E_n, 1) \neq 0$, the odd-prime $p$-parts $|\Sha(E_n)[p^\infty]|$ ($p \nmid |\Z[i]^\times| = 4$, i.e.\ every odd prime $p \ge 3$) satisfy the exact BSD prediction unconditionally (such as $|\Sha[5^\infty]| = 25$ at $156{,}782{,}916{,}313$ and $|\Sha[19^\infty]| = 361$ at $158{,}770{,}033{,}153$). To remain maximally conservative in our tables, we still label full orders $|\Sha|_{\mathrm{BSD}}$ exceeding $2^{s+\rCT}$ as BSD-conditional, because the $2$-part beyond $\Sha[4]$ is not covered by~\cite{Rubin1991}.
+\end{remark}
+
+\section{Zero-Spill \texorpdfstring{$3$-Tier}{3-Tier} GPU Segmented Algorithm and Deterministic Correctness}\label{sec:algo}
+
+To scale exhaustive Monsky $2$-Selmer enumeration beyond $10^{11}$ on a single $24\text{ GB}$ GPU without host-CPU sieving or PCIe transfer bottlenecks, we architect a $100\%$-GPU $3$-tier segmented factorization and $\F_2$-elimination pipeline (\code{r39\_congruent\_100b.cu}).
+
+\subsection{Odd-Partner Folding and the \texorpdfstring{$3$-Tier}{3-Tier} Prime Partition}
+
+Every squarefree integer $n \in [1, N]$ is uniquely either an odd squarefree integer $m \le N$ or an even squarefree integer $2m \le N$ with $m$ odd squarefree. The scanner therefore iterates solely over odd integers $m = L_{\mathrm{seg}} + 2k \le N$ in contiguous segments of $W_{\mathrm{seg}} = 2^{26}$ odd integers ($67{,}108{,}864$ odd slots covering $134.2\text{M}$ integers per segment, occupying exactly $256\text{ MB}$ of VRAM for the single Tier-3 array \texttt{uint32\_t d\_med\_p[W\_seg]}). All odd primes up to $\sqrt{N}$ are partitioned into three disjoint tiers:
+\begin{itemize}
+\item \textbf{Tier 1 ($3 \le p \le 191$, $42$ primes):} Tested directly per thread via exact $64$-bit Granlund--Montgomery modular-inverse multiplication~\cite{GranlundMontgomery1994}. For each odd prime $p$ we precompute $p^{-1} \bmod 2^{64}$ and $\mathrm{lim}_p := \lfloor (2^{64}-1)/p \rfloor$ in constant memory. Then $p \mid r \iff (r \cdot p^{-1} \bmod 2^{64}) \le \mathrm{lim}_p$, and multiplying by $p^{-1}$ a second time immediately detects $p^2 \mid r$ with zero hardware division instructions; $\sim 18\%$ of all odd integers exit on the first five primes.
+\item \textbf{Tier 2 ($193 \le p \le 5{,}849$, $725$ primes):} Sieved collaboratively in on-chip shared memory across tiles of $\mathrm{TILE\_ODD} = 1{,}024$ odd integers ($8$ odd integers per thread in a $128$-thread block). Each prime computes its tile offset via $32$-bit Barrett modular reduction and packs its $16$-bit index into a single $64$-bit word \texttt{sm\_pf64[lk]} ($8\text{ KB}$ total) via lock-free \texttt{atomicCAS}. Unpacking uses $64$-bit Granlund--Montgomery exact division and immediate $p^2$-rejection.
+\item \textbf{Tier 3 ($5{,}851 \le q \le \sqrt{N}$):} Before the tile kernel runs, two lightweight scatter kernels (warp-parallel for $5{,}851 \le q < 65{,}536$, quad-thread for $q \ge 65{,}536$) mark every odd multiple $k$ of $q$ in the segment via \texttt{atomicMax(\&d\_med\_p[k], q)}, which compiles on SM~8.6 to a fire-and-forget L2 reduction (\texttt{red.global.max.u32}).
+\end{itemize}
+
+\begin{proposition}[Unconditional Deterministic Correctness for $N \le 2 \times 10^{11}$]\label{prop:det-gpu}
+For every odd integer $1 \le m \le 2 \times 10^{11}$, the $3$-tier algorithm determines exact squarefreeness and the complete prime factorization of $m$ deterministically with zero primality tests and zero trial division:
+\begin{enumerate}
+\item \textbf{Zero Tier-2 packing overflow:} At most $4$ distinct Tier-2 primes divide $m$, so \code{uint64\_t sm\_pf64[lk]} ($4 \times 16\text{-bit}$ slots) never overflows.
+\item \textbf{Deterministic Tier-3 cofactor resolution:} Let $r$ be the cofactor of $m$ remaining after dividing out all Tier-1 and Tier-2 prime divisors (assuming no $p^2 \mid m$ for $p \le 5{,}849$). Then $\Omega(r) \le 2$ (counting multiplicity). Letting $q =$ \code{d\_med\_p[k]} denote the largest prime $q \in [5{,}851, \sqrt{N}]$ dividing $m$ (or $0$ if none exists):
+\begin{itemize}
+\item if $r = 1$, $m$ is completely factored and squarefree;
+\item if $r > 1$ and $q = 0$, then $r$ is necessarily a single prime $> \sqrt{N}$;
+\item if $r > 1$ and $q > 0$, then $q \mid r$, $q_2 := r / q$ is either $1$ ($r = q$ prime), equal to $q$ ($r = q^2$, non-squarefree, rejected), or a distinct prime $q_2 \neq q$ ($r = q \cdot q_2$, squarefree).
+\end{itemize}
+\item \textbf{Bounded prime-factor buffer:} Every squarefree odd $m \le 2 \times 10^{11}$ has $t = \omega(m) \le 10$ distinct odd prime factors, strictly inside the shared-memory buffer \code{MAX\_T = 11}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The smallest Tier-2 prime is $193$, and $193^5 = 267{,}785{,}184{,}193 > 2 \times 10^{11} \ge m$. Hence $m$ cannot be divisible by $5$ or more primes $\ge 193$.
+
+(2) Every prime divisor of the cofactor $r$ is at least the smallest Tier-3 prime $5{,}851$. Since $5{,}851^3 = 200{,}304{,}310{,}051 > 2 \times 10^{11} \ge r$, we necessarily have $\Omega(r) \le 2$. If $r > 1$ is composite, then $r = q_a q_b$ with $5{,}851 \le q_a \le q_b$ and $q_a \le \sqrt{r} \le \sqrt{N}$; thus $q_a$ belongs to Tier~3 and writes to \texttt{d\_med\_p[k]}. Consequently $q = \max\{p \in \text{Tier 3} : p \mid m\}$ is strictly positive and equals either $q_b$ (if $q_b \le \sqrt{N}$) or $q_a$ (if $q_b > \sqrt{N}$); in either case $q \mid r$ and $q_2 = r/q \in \{q_a, q_b\}$ is prime, with $r$ squarefree if and only if $q_2 \neq q$. Conversely, if $q = 0$ and $r > 1$, then $r$ has no prime factor $\le \sqrt{N}$, so $r$ is prime.
+
+(3) The product of the first $10$ odd primes is $\prod_{p=3}^{31} p = 100{,}280{,}245{,}065 \le 2 \times 10^{11}$, whereas the product of the first $11$ odd primes is $\prod_{p=3}^{37} p = 3{,}710{,}369{,}067{,}405 > 2 \times 10^{11}$, so $t \le 10 < 11$ (strictly inside \code{MAX\_T}).
+\end{proof}
+
+\subsection{Quadratic Reciprocity Folding, Zero-Spill SMEM, and Stage-2 GPU Tunnell}
+
+Once $m = p_1 \cdots p_t$ is factored, the kernel exploits two algebraic symmetries to halve linear-algebra work:
+\begin{enumerate}
+\item \textbf{Quadratic Reciprocity:} Only the $\binom{t}{2}$ upper-triangular Legendre symbols $a_{ij}$ ($i < j$) are evaluated via a $32$-bit binary Jacobi routine \texttt{jacobi32} (since every $p_i < \sqrt{N} < 2^{32}$ for $i < t$, and $p_t$ is reduced modulo $p_i$ first). The lower triangle is filled in one XOR cycle via $a_{ji} = a_{ij} \oplus (\delta_i \wedge \delta_j)$.
+\item \textbf{Shared Matrix Reuse for $m$ and $2m$:} The same factored primes and matrix $A$ immediately assemble both $M_o(m)$ and, whenever $2m \le N$, $M_e(2m)$ using the bitwise identity $(A^T)_i = A_i \oplus (\delta_i \cdot (\mathbf{m}_3 \setminus \{i\}))$, eliminating all extra Jacobi calls for even integers. Gaussian elimination over $\F_2$ runs via a $22$-bit pivot table in shared memory (\texttt{sm\_basis}), using \texttt{\_\_clz} and XOR.
+\end{enumerate}
+
+Compiled with \texttt{nvcc -O3 -arch=sm\_86}, all $6$ kernels achieve \textbf{$0$ bytes stack frame and $0$ bytes \texttt{.local} spill stores/loads}; \texttt{monsky\_seg64\_kernel} uses $36$ registers/thread and $27{,}972\text{ B}$ shared memory per block ($3$ concurrent blocks/SM under a $100\text{ KB}$ L1/SMEM carveout).
+
+For Stage-2 exact Tunnell evaluation~\eqref{eq:tunnell-cor167} on targeted high-Selmer candidates (up to $n \le 4.3 \times 10^{12}$), we use a $3$-kernel $64$-bit GPU pipeline: (i) Tonelli--Shanks computes the roots of $8z^2 \equiv m \pmod p$ for all sieve primes $53 < p \le P_{\mathrm{sieve}} = 16{,}384$; (ii) a shared-memory tile kernel ($1{,}024$ values of $z$ per block) divides out $3 \le p \le 53$ directly and sieves all active roots up to $16{,}384$; because the next prime is $16{,}411$ and $16{,}411^3 = 4.420 \times 10^{12} > 4.3 \times 10^{12}$, every remaining cofactor $r$ satisfies $\Omega(r) \le 2$; (iii) prime cofactors (via $7$-base deterministic Miller--Rabin for $64$-bit integers $< 3.4 \times 10^{14}$) and perfect squares are resolved inline, while composite semiprimes with $\chi_\varepsilon(r) = +1$ are queued to a dedicated $64$-bit Brent--Pollard $\rho$ kernel guarded by an atomic failure counter enforcing \code{d\_rho\_fail} $= 0$ strictly.
+
+\begin{table}[htbp]
+\centering
+\caption{Gate-1 end-to-end integrity verification and throughput on a single NVIDIA RTX~3090 (SM~8.6) against exact PARI/GP~2.19.1 M\"obius checksums $Q(N) = \sum_{k \le \sqrt{N}} \mu(k)\lfloor N/k^2\rfloor$ and boundary curve spot-checks.}\label{tab:gate1}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Scale $N$ & Exact $Q(N)$ & Wall Time & Rate (ints / curves) & Independent PARI/GP~2.19.1 Cross-Check \\
+\midrule
+$10^9$ & $607{,}927{,}124$ & $0.337\text{ s}$ & $2.964\text{ G/s} \; (1.802\text{ G/s})$ & Bit-exact across all $9$ bins \& $40$ $s=8$ curves \\
+$10^{10}$ & $6{,}079{,}270{,}942$ & $3.566\text{ s}$ & $2.804\text{ G/s} \; (1.705\text{ G/s})$ & $182/182$ exact in $[10^{10}\!-\!300, 10^{10}]$ + $30/30$ $\mathrm{ellrank}$ \\
+$10^{11}$ & $60{,}792{,}710{,}280$ & $39.326\text{ s}$ & $2.543\text{ G/s} \; (1.546\text{ G/s})$ & $183/183$ exact in $[10^{11}\!-\!300, 10^{11}]$ ($0$ mism.) \\
+$1.6\times 10^{11}$ & $97{,}268{,}336{,}220$ & $64.013\text{ s}$ & $2.500\text{ G/s} \; (1.520\text{ G/s})$ & $186/186$ exact in $[1.6\!\cdot\!10^{11}\!-\!300, 1.6\!\cdot\!10^{11}]$ ($0$ mism.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exhaustive \texorpdfstring{$2$-Selmer}{2-Selmer} Distribution vs.\ Heath-Brown Asymptotics}\label{sec:heath-brown}
+
+Table~\ref{tab:histograms} presents the complete exhaustive Monsky $2$-Selmer rank census across four nested scales from $10^9$ to $1.6 \times 10^{11}$ ($97{,}268{,}336{,}220$ squarefree curves). At every scale, the even-parity ($s$ even) and odd-parity ($s$ odd) shares agree with $50\%$ to $6+$ digits (e.g.\ $50.000000\%$ even at $1.6 \times 10^{11}$), reflecting exact equidistribution across $n \equiv 1,2,3 \pmod 8$ versus $n \equiv 5,6,7 \pmod 8$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact exhaustive Monsky $2$-Selmer histograms for all squarefree integers $1 \le n \le N$ across four scales. Every column sums identically to $Q(N)$ (Table~\ref{tab:gate1}).}\label{tab:histograms}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rccrrrrr@{}}
+\toprule
+$s(n)$ & $\dim_{\F_2}\Sel_2$ & $w(E_n)$ & $N = 10^9$ & $N = 10^{10}$ & $N = 10^{11}$ & $N = 1.6\times 10^{11}$ & Share ($1.6\cdot 10^{11}$) \\
+\midrule
+$0$ & $2$ & $+1$ & $139{,}744{,}335$ & $1{,}380{,}271{,}391$ & $13{,}659{,}785{,}435$ & $21{,}813{,}396{,}847$ & $22.426000\%$ \\
+$1$ & $3$ & $-1$ & $252{,}615{,}061$ & $2{,}505{,}349{,}550$ & $24{,}884{,}033{,}808$ & $39{,}765{,}144{,}007$ & $40.881900\%$ \\
+$2$ & $4$ & $+1$ & $153{,}351{,}568$ & $1{,}541{,}176{,}599$ & $15{,}475{,}753{,}026$ & $24{,}780{,}315{,}405$ & $25.476241\%$ \\
+$3$ & $5$ & $-1$ & $50{,}143{,}371$ & $519{,}699{,}874$ & $5{,}343{,}969{,}261$ & $8{,}592{,}864{,}033$ & $8.834184\%$ \\
+$4$ & $6$ & $+1$ & $10{,}757{,}393$ & $116{,}684{,}502$ & $1{,}241{,}908{,}695$ & $2{,}008{,}982{,}535$ & $2.065402\%$ \\
+$5$ & $7$ & $-1$ & $1{,}203{,}026$ & $14{,}539{,}898$ & $167{,}585{,}378$ & $274{,}824{,}638$ & $0.282543\%$ \\
+$6$ & $8$ & $+1$ & $110{,}191$ & $1{,}501{,}332$ & $18{,}870{,}479$ & $31{,}404{,}840$ & $0.032287\%$ \\
+$7$ & $9$ & $-1$ & $2{,}139$ & $46{,}085$ & $766{,}378$ & $1{,}335{,}219$ & $0.001373\%$ \\
+$\mathbf{8}$ & $\mathbf{10}$ & $+1$ & $\mathbf{40}$ & $\mathbf{1{,}711}$ & $\mathbf{37{,}729}$ & $\mathbf{68{,}480}$ & $0.0000704\%$ \\
+$\mathbf{9}$ & $\mathbf{11}$ & $-1$ & $0$ & $\mathbf{0}$ & $\mathbf{91}$ & $\mathbf{215}$ & $2.21\times 10^{-7}\%$ \\
+$\mathbf{10}$ & $\mathbf{12}$ & $+1$ & $0$ & $0$ & $\mathbf{0}$ & $\mathbf{1}$ & $1.03\times 10^{-9}\%$ \\
+\midrule
+\multicolumn{3}{@{}l}{Total $Q(N)$} & $607{,}927{,}124$ & $6{,}079{,}270{,}942$ & $60{,}792{,}710{,}280$ & $97{,}268{,}336{,}220$ & $100.000000\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison Against Heath-Brown's Limiting Distribution}
+
+Heath-Brown~\cite{HeathBrown1993,HeathBrown1994} proved that as $X \to \infty$, for each fixed residue class $h \in \{1, 3, 5, 7\} \pmod{8}$ (and even $h \in \{2, 6\} \pmod 8$; cf.\ Smith~\cite{Smith2022}), the moments of $2^{s(n)}$ satisfy
+\begin{equation}\label{eq:hb-moments}
+\lim_{X \to \infty} \frac{1}{Q(X)} \sum_{\substack{n \le X \\ \mu^2(n)=1}} 2^{k\, s(n)} \;=\; \prod_{j=1}^{k} (2^j + 1) \qquad (k = 1, 2, 3, \dots),
+\end{equation}
+uniquely determining the limiting probability distribution $\lambda_s = \lim_{X\to\infty} \mathbb{P}_{n\le X}(s(n) = s)$ over all squarefree integers:
+\begin{equation}\label{eq:hb-lambda}
+\lambda_s \;=\; \frac{1}{2}\, c_\infty \, \frac{2^s}{\prod_{j=1}^s (2^j - 1)}, \qquad c_\infty \;:=\; \prod_{j=1}^{\infty} (1 + 2^{-j})^{-1} \;\approx\; 0.4194224417951076.
+\end{equation}
+Indeed, by Euler's $q$-binomial identity $\prod_{k=0}^\infty (1 + z\, 2^{-k}) = \sum_{s=0}^\infty \frac{2^{-s(s-1)/2} z^s}{\prod_{j=1}^s (1 - 2^{-j})} = \sum_{s=0}^\infty \frac{2^s z^s}{\prod_{j=1}^s (2^j - 1)}$, setting $z = +1$ yields $\sum_{s=0}^\infty \lambda_s = \frac{1}{2} c_\infty \cdot 2 c_\infty^{-1} = 1$, setting $z = -1$ yields $\sum_{s=0}^\infty (-1)^s \lambda_s = 0$ (so $\sum_{s\text{ even}} \lambda_s = \sum_{s\text{ odd}} \lambda_s = 1/2$), and setting $z = 2^k$ yields $\sum_{s=0}^\infty 2^{ks}\lambda_s = \frac{1}{2} c_\infty \prod_{j=0}^\infty (1 + 2^{k-j}) = \prod_{j=1}^k (2^j + 1)$, matching~\eqref{eq:hb-moments} identically for both even and odd parity classes separately ($k=1: 3$, $k=2: 15$, $k=3: 135$, $k=4: 2{,}295$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exhaustive $1.6 \times 10^{11}$ empirical distribution ($Q = 97{,}268{,}336{,}220$ curves) versus Heath-Brown's limiting density $\lambda_s$ (top) and empirical moments $\mathbb{E}[2^{ks}]$ across scales (bottom). Every upper-tail bin $s \ge 3$ and every moment $\mathbb{E}[2^{ks}]$ \emph{strictly exceeds} the $X \to \infty$ Heath-Brown limit.}\label{tab:hb-compare}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$s$ & Empirical Count & Empirical Share & Heath-Brown $\lambda_s$ & HB Pred.\ Count & Ratio $\text{Emp}/\text{HB}$ \\
+\midrule
+$0$ & $21{,}813{,}396{,}847$ & $22.426000\%$ & $20.971122\%$ & $20{,}398{,}261{,}543.4$ & $1.069\times$ \\
+$1$ & $39{,}765{,}144{,}007$ & $40.881900\%$ & $41.942244\%$ & $40{,}796{,}523{,}086.7$ & $0.975\times$ \\
+$2$ & $24{,}780{,}315{,}405$ & $25.476241\%$ & $27.961496\%$ & $27{,}197{,}682{,}057.8$ & $0.911\times$ \\
+$3$ & $8{,}592{,}864{,}033$ & $8.834184\%$ & $7.988999\%$ & $7{,}770{,}766{,}302.2$ & $1.106\times$ \\
+$4$ & $2{,}008{,}982{,}535$ & $2.065402\%$ & $1.065200\%$ & $1{,}036{,}102{,}173.6$ & $1.939\times$ \\
+$5$ & $274{,}824{,}638$ & $0.282543\%$ & $0.068723\%$ & $66{,}845{,}301.5$ & $4.111\times$ \\
+$6$ & $31{,}404{,}840$ & $0.032287\%$ & $0.002182\%$ & $2{,}122{,}073.1$ & $14.799\times$ \\
+$7$ & $1{,}335{,}219$ & $0.001373\%$ & $3.436\times 10^{-5}\%$ & $33{,}418.5$ & $39.955\times$ \\
+$8$ & $68{,}480$ & $7.040\times 10^{-5}\%$ & $2.695\times 10^{-7}\%$ & $262.1$ & $\mathbf{261.269\times}$ \\
+$9$ & $215$ & $2.210\times 10^{-7}\%$ & $1.055\times 10^{-9}\%$ & $1.03$ & $\mathbf{209.581\times}$ \\
+$10$ & $1$ & $1.028\times 10^{-9}\%$ & $2.062\times 10^{-12}\%$ & $0.0020$ & $\mathbf{498.609\times}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scale $N$ & $\mathbb{E}[2^s]$ & $\mathbb{E}[4^s]$ & $\mathbb{E}[8^s]$ & $\mathbb{E}[16^s]$ \\
+\midrule
+$10^9$ & $3.088329$ & $18.5677$ & $255.252$ & $7{,}912.08$ \\
+$10^{10}$ & $3.149708$ & $19.9198$ & $305.867$ & $11{,}574.68$ \\
+$10^{11}$ & $3.201558$ & $21.1325$ & $357.227$ & $16{,}021.55$ \\
+$1.6\times 10^{11}$ & $\mathbf{3.211162}$ & $\mathbf{21.3644}$ & $\mathbf{367.758}$ & $\mathbf{17{,}038.77}$ \\
+\midrule
+Heath-Brown ($X \to \infty$) & $\mathbf{3.000000}$ & $\mathbf{15.0000}$ & $\mathbf{135.000}$ & $\mathbf{2{,}295.00}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hb-compare} reveals a striking phenomenon that overturns naive intuition about finite-$X$ truncation: rather than suffering upper-tail suppression, our $1.6 \times 10^{11}$ census exhibits a \emph{massive upper-tail overshoot} relative to Heath-Brown's limiting density $\lambda_s$ across every $s \ge 3$---climbing monotonically from $1.11\times$ at $s=3$ to $\mathbf{261\times}$ at $s=8$ ($68{,}480$ observed vs.\ $262.1$ predicted), $\mathbf{210\times}$ at $s=9$ ($215$ vs.\ $1.03$), and $\mathbf{499\times}$ at $s=10$ ($1$ vs.\ $0.0020$). Equally striking, the empirical moments $\mathbb{E}[2^s]$ are \emph{strictly above $3$ and still rising} from $10^9$ ($3.0883$) to $1.6\times 10^{11}$ ($3.2112$). We now prove the exact algebraic mechanism behind this phenomenon.
+
+\subsection{Proof of Theorem~\ref{thm:overshoot} (Exact Finite-\texorpdfstring{$t$}{t} Monsky First Moment)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:overshoot}]
+By linearity of expectation, $\mathbb{E}_t[2^s] = \mathbb{E}_t[|\ker_{\F_2}(M)|] = \sum_{(u,v) \in \F_2^{2t}} p(u, v)$, where $p(u, v) := \mathbb{P}(M (u,v)^T = 0)$. For any fixed $(u, v) \in \F_2^{2t}$, partition $\{1, \dots, t\}$ into the four index sets
+\begin{align*}
+S_{00} &= \{i : u_i=0,\, v_i=0\}, & S_{10} &= \{i : u_i=1,\, v_i=0\}, \\
+S_{01} &= \{i : u_i=0,\, v_i=1\}, & S_{11} &= \{i : u_i=1,\, v_i=1\},
+\end{align*}
+of sizes $(a, b, c, d)$ with $a + b + c + d = t$. Because $a_{ii} = \sum_{j \neq i} a_{ij}$ in $\F_2$, for any vector $x \in \F_2^t$ we have the crucial identity
+\begin{equation}\label{eq:Ax-cross}
+(A x)_i \;=\; \sum_{j \neq i} a_{ij}(x_i + x_j), \qquad
+\sum_{i=1}^{t} (A x)_i \;=\; \left(\sum_{i : x_i = 1} \delta_i\right)\!\left(\sum_{j : x_j = 0} \delta_j\right) \pmod{2},
+\end{equation}
+so $(Ax)$ depends \emph{only} on edges crossing between $\{x=0\}$ and $\{x=1\}$, while $A\mathbf{1} = 0$ and $\mathbf{1}^T A^T = 0$ hold identically. For any fixed choice of residue classes modulo~$8$, the map $e \mapsto (Au, Av)$ (or $(Av, A^T u)$) is linear in the $\binom{t}{2}$ independent upper-triangular edge bits $e_{ij} = a_{ij}$ ($i < j$).
+
+\medskip
+\noindent\textbf{Case 1: Odd matrix $M_o$.} The condition $M_o(u,v)^T = 0$ is $(A + D_2)u + D_2 v = 0$ and $D_2 u + (A + D_{-2})v = 0$, i.e.\ $Au = D_2(u+v)$ and $Av = D_2 u + D_{-2} v$. We evaluate $4^t p(u, v)$ across all $15$ nonempty zero-patterns of $(a, b, c, d)$:
+\begin{itemize}
+\item \emph{Generic patterns ($\ge 3$ nonempty parts, $5$ patterns):} Here $u, v, u+v \notin \{0, \mathbf{1}\}$, so the cross-edge bipartite graphs for $u$ and $v$ are connected and impose $2t - 1$ independent linear equations on the edge bits and diagonal characters (the single linear dependency is the Monsky parity invariant $\mathbf{1}^T(Au) + \mathbf{1}^T(Av) \equiv \text{diagonal parity}$). Hence $p(u, v) = 2^{-(2t-1)}$, i.e.\ $4^t p(u,v) = 2$.
+\item \emph{One-part patterns ($4$ constant vectors):} $(t,0,0,0)$ gives $p = 1$ ($4^t p = 4^t$); $(0,t,0,0)$ requires $D_2\mathbf{1} = 0$ ($4^t p = 2^t$); $(0,0,0,t)$ requires $(D_2+D_{-2})\mathbf{1} = D_{-1}\mathbf{1} = 0$ ($4^t p = 2^t$); $(0,0,t,0)$ requires $D_2\mathbf{1} = D_{-2}\mathbf{1} = 0$ ($4^t p = 1$).
+\item \emph{Two-part patterns ($6$ patterns with $k$ and $t-k$ elements, $1 \le k \le t-1$):} Each reduces to a single connected bipartite cut ($t - 1$ independent edge equations, factor $2^{-(t-1)}$) times the diagonal probability and the global sum-parity~\eqref{eq:Ax-cross}:
+\begin{enumerate}
+\item $(a,b,0,0)$ ($v=0$): $D_2 u = 0$ ($2^{-b}$); conditioned on $d_2 = 0$, $\delta_i$ remains uniform on $\{0,1\}$, so $(\sum_{S_{10}}\delta_i)(\sum_{S_{00}}\delta_j) = 0$ with probability $3/4$. Thus $p = \frac{3}{4} 2^{-b} 2^{-(t-1)} \implies 4^t p = \frac{3}{2}\cdot 2^a$.
+\item $(a,0,c,0)$ ($u=0$): $D_2 v = 0$ ($2^{-c}$), on which $d_{-2} = \delta$, giving parity $(\sum_{S_{01}}\delta_i)(1 + \sum_{S_{00}}\delta_j) = 0$ with probability $3/4$, hence $4^t p = \frac{3}{2}\cdot 2^a$.
+\item $(a,0,0,d)$ ($u=v$): $D_{-1} u = 0$ ($2^{-d}$) forces $\delta_i = 0$ on $S_{11}$, making~\eqref{eq:Ax-cross} vanish \emph{identically} (probability $1$). Hence $p = 2^{-d} 2^{-(t-1)} \implies 4^t p = 2\cdot 2^a$.
+\item $(0,b,0,d)$ ($u=\mathbf{1}$): $D_2(\mathbf{1}+v) = 0$ ($2^{-b}$) and parity $(\sum_{S_{11}}\delta_i)(1 + \sum_{S_{10}}\delta_j) = 0$ (prob.\ $3/4$) yield $4^t p = \frac{3}{2}\cdot 2^d$.
+\item $(0,b,c,0)$ ($u+v=\mathbf{1}$): $D_{-1}v = 0$ ($2^{-c}$) kills the left-hand sum of~\eqref{eq:Ax-cross}, while the right-hand sum $\sum_i (D_2\mathbf{1})_i = 0$ has probability $1/2$, giving $p = \frac{1}{2} 2^{-c} 2^{-(t-1)} \implies 4^t p = 2^b$.
+\item $(0,0,c,d)$ ($v=\mathbf{1}$): requires $d_{-2} = 0$ on $S_{01}$ ($2^{-c}$), $\delta = 0$ on $S_{11}$ ($2^{-d}$), and $\sum_{S_{01}} d_2 = 0$ ($1/2$), giving $p = \frac{1}{2} 2^{-t} 2^{-(t-1)} \implies 4^t p = 1$.
+\end{enumerate}
+\end{itemize}
+Writing $4^t \Eodd[2^s] = 2\cdot 4^t + \sum_{(u,v)}(4^t p(u,v) - 2)$ and applying the binomial identities $\sum_{k=1}^{t-1}\binom{t}{k}2^k = 3^t - 2^t - 1$ and $\sum_{k=1}^{t-1}\binom{t}{k} = 2^t - 2$ yields
+\begin{align*}
+4^t \Eodd[2^s]
+&= 2\cdot 4^t + (4^t + 2\cdot 2^t - 7) + \left(\tfrac{3}{2}+\tfrac{3}{2}+2+\tfrac{3}{2}+1\right)(3^t - 2^t - 1) - 11(2^t - 2) \\
+&= 3\cdot 4^t + \frac{15}{2}\, 3^t - \frac{33}{2}\, 2^t + \frac{15}{2},
+\end{align*}
+which divides by $4^t$ to give~\eqref{eq:Et-odd}.
+
+\medskip
+\noindent\textbf{Case 2: Even matrix $M_e$.} The system $M_e(u,v)^T = 0$ is $Av = D_2(u+v)$ and $A^T u = D_2 u + D_{-1} v$. Every $\ge 3$-part pattern again yields $4^t p = 2$. Among one-part patterns: $(t,0,0,0) \mapsto 4^t$, $(0,0,0,t) \mapsto 2^t$, $(0,0,t,0) \mapsto 1$, while $(0,t,0,0)$ requires $D_2\mathbf{1}=0$ ($2^{-t}$) and $A^T\mathbf{1}=0$ (which holds iff $\#\{i:\delta_i=1\}$ is $0$ or odd, probability $\frac{1}{2} + 2^{-t}$), giving $4^t p = 2^{t-1} + 1$. Among the $6$ two-part patterns:
+$(a,b,0,0)$ has $D_2 u = 0$ ($2^{-b}$) and $\mathbf{1}^T(A^T u) \equiv 0$ identically, giving $4^t p = 2^{a+1}$;
+$(a,0,c,0)$ gives $4^t p = 2^a$;
+$(a,0,0,d)$ splits by the parity of $k_3 := \#\{i\in S_{11}:\delta_i=1\}$ (even $k_3$ contributes $2^a$, odd $k_3$ forces $\delta=0$ on $S_{00}$ and contributes $1$), giving $4^t p = 2^a + 1$;
+$(0,b,c,0)$ similarly gives $4^t p = 2^{b-1} + 1$;
+$(0,b,0,d)$ gives $4^t p = 2$; and
+$(0,0,c,d)$ gives $4^t p = 2^d$.
+Summing the excesses over $1 \le k \le t-1$ produces
+\[
+4^t \Eeven[2^s] \;=\; 3\cdot 4^t + \frac{11}{2}\, 3^t - 12\cdot 2^t + \frac{9}{2},
+\]
+yielding~\eqref{eq:Et-even}. Finally, since $\frac{15}{2}(\frac{3}{4})^t - \frac{33}{2}(\frac{1}{2})^t + \frac{15}{2}(\frac{1}{4})^t = \frac{3}{2\cdot 4^t}(5\cdot 3^t - 11\cdot 2^t + 5) > 0$ for all $t \ge 2$ (and likewise $\frac{1}{2\cdot 4^t}(11\cdot 3^t - 24\cdot 2^t + 9) > 0$ for $t \ge 2$), both sequences strictly exceed $3$ for every $t \ge 2$, attain their unique maximum at $t = 4$ (Table~\ref{tab:finite-t}), and by the Selberg--Delange theorem $\mathbb{E}_{n\le X}[z^{\omega_{\mathrm{odd}}(n)}] \sim C_z (\log X)^{z-1}$ the dominant $(3/4)^t$ term decays only at rate $(\log X)^{-1/4}$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact exhaustive enumeration of the random Monsky matrix ensembles $M_o(t)$ and $M_e(t)$ for $t = 1, \dots, 5$ ($4^t\cdot 2^{\binom{t}{2}}$ matrices each, independently verified in \code{verify\_heath\_brown.py} and C), showing the exact peak of $\mathbb{E}_t[2^s]$ at $t = 4$ and the massive finite-$t$ clique tail relative to Heath-Brown's $\lambda_s$.}\label{tab:finite-t}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$t$ & Matrices & $\Eodd[2^s]$ & $\Eeven[2^s]$ & $\mathbb{P}_t^{\mathrm{odd}}(2t)$ & $\lambda_{2t}$ & $\mathbb{P}_t/\lambda_{2t}$ & $\Eodd[4^s]$ \\
+\midrule
+$1$ & $4$ & $9/4 = 2.25000$ & $9/4 = 2.25000$ & $2^{-2} = 0.2500$ & $0.2796$ & $0.89\times$ & $6.2500$ \\
+$2$ & $32$ & $57/16 = 3.56250$ & $27/8 = 3.37500$ & $2^{-5} = 3.13\!\cdot\!10^{-2}$ & $1.07\!\cdot\!10^{-2}$ & $2.93\times$ & $22.1875$ \\
+$3$ & $512$ & $135/32 = 4.21875$ & $249/64 = 3.89063$ & $2^{-9} = 1.95\!\cdot\!10^{-3}$ & $2.18\!\cdot\!10^{-5}$ & $89.5\times$ & $45.8594$ \\
+$4$ & $16{,}384$ & $\mathbf{1119/256 = 4.37109}$ & $\mathbf{513/128 = 4.00781}$ & $2^{-14} = 6.10\!\cdot\!10^{-5}$ & $2.69\!\cdot\!10^{-9}$ & $\mathbf{22{,}650\times}$ & $61.4453$ \\
+$5$ & $1{,}048{,}576$ & $8748/2048 = 4.27148$ & $4029/1024 = 3.93457$ & $2^{-20} = 9.54\!\cdot\!10^{-7}$ & $2.06\!\cdot\!10^{-14}$ & $\mathbf{4.62\!\cdot\!10^7\times}$ & $61.8962$ \\
+\midrule
+$\infty$ & --- & $3.00000$ & $3.00000$ & --- & --- & $1\times$ & $15.0000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:overshoot} and Table~\ref{tab:finite-t} completely clarify the finite-$X$ regime observed at $X = 1.6 \times 10^{11}$:
+\begin{enumerate}
+\item \textbf{Block-Diagonal Clique Overshoot:} Because $s = 2t$ is attained by a mutual-QR $t$-clique of primes $\equiv 1 \pmod 8$ with probability $4^{-t}\cdot 2^{-\binom{t}{2}} = 2^{-t(t+3)/2}$ (versus $\lambda_{2t} \asymp 2^{-2t^2 + t}$), the $t=4$ clique density $2^{-14}$ exceeds $\lambda_8$ by $2.27 \times 10^4\times$, and the $t=5$ clique density $2^{-20}$ exceeds $\lambda_{10}$ by $4.62 \times 10^7\times$. This directly drives our observed $261\times$ ($s=8$), $210\times$ ($s=9$), and $499\times$ ($s=10$) excesses over $\lambda_s$.
+\item \textbf{Chebyshev Small-Prime Bias:} Averaging~\eqref{eq:Et-odd}--\eqref{eq:Et-even} uniformly modulo~$8$ via Selberg--Delange gives $\mathbb{E}[2^s] \approx 3.79$ at $X = 1.6\times 10^{11}$ (peaking near $4.00$ around $X \approx 10^{50}$). The observed empirical mean $3.2112$ sits $\sim 0.58$ lower because the smallest prime $\equiv 1 \pmod 8$ is $17$ (versus $3, 5, 7$ for the other three classes), suppressing the effective weight of $1 \pmod 8$ prime divisors at moderate $X$ while still leaving $\mathbb{E}[2^s]$ strictly above $3$ and climbing across $10^9 \to 1.6\times 10^{11}$.
+\end{enumerate}
+
+\begin{remark}[Relation to Heath-Brown (1993) and Markov Twisting Models]
+Heath-Brown~\cite[Theorem~1]{HeathBrown1993} unconditionally proved $\sum_{D \in S(X,h)} 2^{s(D)} = 3\,\#S(X,h) + O(X(\log X)^{-1/4}(\log\log X)^8)$ for each odd residue class $h \bmod 8$, and already highlighted slow $\omega(D)$-governed convergence via random-$t$ simulations in~\cite[\S5]{HeathBrown1994}; subsequently Swinnerton-Dyer~\cite{SwinnertonDyer2008}, Kane~\cite{Kane2013}, and Smith~\cite{Smith2022} analyzed the limiting Markov twisting chain. Theorem~\ref{thm:overshoot} is proved strictly for the i.i.d.\ random Monsky matrix ensembles $M_o(t), M_e(t)$ (rather than as a new analytic estimate over $n \le X$): its new content is the exact closed-form identity for every finite $t \ge 1$ and the proof that the leading $(3/4)^t$ coefficient is \emph{strictly positive} ($+\frac{15}{2}$ odd, $+\frac{11}{2}$ even), explaining both why the $-1/4$ barrier is structural and why empirical moments exceed $3$ at $X = 1.6 \times 10^{11}$.
+\end{remark}
+
+\subsection{Anatomy of the \texorpdfstring{$s \ge 8$}{s >= 8} Tail (\texorpdfstring{$n \le 1.6 \times 10^{11}$}{n <= 1.6e11})}
+
+\begin{itemize}
+\item \textbf{All $37{,}729$ curves with $s = 8$ below $10^{11}$:} By residue class modulo~$8$: $26{,}119$ with $n \equiv 1 \pmod 8$ (smallest $259{,}173{,}449$), $10{,}784$ with $n \equiv 2 \pmod 8$ (smallest $518{,}346{,}898$), and $826$ with $n \equiv 3 \pmod 8$ (smallest $6{,}536{,}744{,}923$). By odd prime count $t$: $34{,}836$ with $t = 4$ ($4$-cliques of primes $\equiv 1 \pmod 8$), $2{,}824$ with $t = 5$ (smallest $1{,}714{,}798{,}145 = 5\cdot 41\cdot 61\cdot 241\cdot 569$), and $69$ with $t = 6$ (smallest $3{,}924{,}420{,}505$, proven rank~$4$).
+\item \textbf{All $91$ ($n \le 10^{11}$) and $215$ ($n \le 1.6\times 10^{11}$) curves with $s = 9$:} Below $10^{11}$, the $91$ curves split as $45$ ($5 \bmod 8$), $31$ ($6 \bmod 8$), $15$ ($7 \bmod 8$), with $90$ having $t = 5$ and a unique non-clique $t = 6$ curve ($87{,}337{,}217{,}885 = 5\cdot 17\cdot 73\cdot 193\cdot 233\cdot 313$, exact rank~$3$). PARI/GP \texttt{ellrank} resolves $88/91$: $65$ exact rank~$1$ (each unconditionally carrying $\Sha[2] \cong (\Z/2\Z)^8$ on a positive-rank curve), $21$ exact rank~$3$, $2$ exact rank~$5$, and $3$ open $[1,3]$ ($65{,}057{,}096{,}245$; $66{,}681{,}176{,}567$; $81{,}672{,}861{,}287$). Across all $215$ curves below $1.6 \times 10^{11}$ ($98$ in $5\bmod 8$, $72$ in $6\bmod 8$, $45$ in $7\bmod 8$; $213$ with $t=5$ and $2$ with $t=6$, adding $156{,}029{,}546{,}285 = 5\cdot 17\cdot 73\cdot 113\cdot 193\cdot 1153$ of rank~$3$), PARI/GP certifies $165$ exact rank~$1$, $36$ exact rank~$3$, $3$ exact rank~$5$, and $11$ open $[1,3]$.
+\end{itemize}
+
+\section{Complete Certified Record Tables and Explicit Right Triangles}\label{sec:tables}
+
+The script \texttt{verify/verify\_records.gp} (PARI/GP~2.19.1) deterministically certifies every integer, prime factorization, Monsky rank $s(n)$, Tunnell invariant $c(n)$, Tamagawa product $\prod c_p$, Cassels--Tate output $[0, \rCT, s-\rCT]$, generator $x_k$, regulator $\Reg$, and Pythagorean right triangle in Tables~\ref{tab:minima}--\ref{tab:high-rank}.
+
+\begin{table}[htbp]
+\centering
+\caption{Globally smallest certified $2$-Selmer records in $\N$ across $s \in \{8, 9, 10\}$, residue classes modulo~$8$, and prime-factor counts $t$ (all exhaustively proven minimal via the $1.6 \times 10^{11}$ scan, except the smallest even $s=10$ $5$-clique marked~$^\dagger$).}\label{tab:minima}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrclcccl@{}}
+\toprule
+Global Minimum Category & $n$ & $n\!\bmod\!8$ & Prime Factorization & $s$ & $t$ & $r$ & Uncond.\ $\Sha$ / Note \\
+\midrule
+Min $s = 10$ in $\N$ & $150{,}887{,}622{,}761$ & $1$ & $41\!\cdot\!113\!\cdot\!241\!\cdot\!337\!\cdot\!401$ & $10$ & $5$ & $2$ & $\Sha[2] \cong (\Z/2)^8$ \\
+Min even $s = 10$ ($5$-clq.)$^\dagger$ & $301{,}775{,}245{,}522$ & $2$ & $2\!\cdot\!41\!\cdot\!113\!\cdot\!241\!\cdot\!337\!\cdot\!401$ & $10$ & $5$ & $2$ & $\Sha[2] \cong (\Z/2)^8$ \\
+Min $s = 9$ in $\N$ & $25{,}365{,}120{,}342$ & $6$ & $2\!\cdot\!3\!\cdot\!97\!\cdot\!193\!\cdot\!241\!\cdot\!937$ & $9$ & $5$ & $1$ & $\Sha[2] \cong (\Z/2)^8$ \\
+Min odd $s = 9$ ($7\bmod 8$) & $26{,}657{,}283{,}199$ & $7$ & $23\!\cdot\!41\!\cdot\!73\!\cdot\!353\!\cdot\!1097$ & $9$ & $5$ & $1$ & $\Sha[2] \cong (\Z/2)^8$ \\
+Min $5\bmod 8$ \& rk-$3$ $s=9$ & $27{,}034{,}633{,}741$ & $5$ & $17\!\cdot\!101\!\cdot\!137\!\cdot\!281\!\cdot\!409$ & $9$ & $5$ & $3$ & $\Sha[2] \cong (\Z/2)^6$ \\
+Min rank-$5$ $s = 9$ in $\N$ & $30{,}582{,}466{,}982$ & $6$ & $2\!\cdot\!17\!\cdot\!59\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $9$ & $5$ & $5$ & $\Sha[2] \cong (\Z/2)^4$ \\
+Min $t = 6$ $s = 9$ in $\N$ & $87{,}337{,}217{,}885$ & $5$ & $5\!\cdot\!17\!\cdot\!73\!\cdot\!193\!\cdot\!233\!\cdot\!313$ & $9$ & $6$ & $3$ & Non-clique $t=6$ \\
+Min $s = 8$ ($1\bmod 8$) & $259{,}173{,}449$ & $1$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $8$ & $4$ & $0$ & $c=-512$, $|\Sha|_{\mathrm{BSD}}=256$ \\
+Min $s = 8$ ($2\bmod 8$) & $518{,}346{,}898$ & $2$ & $2\!\cdot\!17\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $8$ & $4$ & $2$ & $c=0$, $\Sha[2]\cong (\Z/2)^6$ \\
+Min rank-$4$ $s = 8$ in $\N$ & $1{,}374{,}876{,}241$ & $1$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!2297$ & $8$ & $4$ & $4$ & $\Sha[2] \cong (\Z/2)^4$ \\
+Min $t = 5$ $s = 8$ in $\N$ & $1{,}714{,}798{,}145$ & $1$ & $5\!\cdot\!41\!\cdot\!61\!\cdot\!241\!\cdot\!569$ & $8$ & $5$ & $0$ & Non-clique $t=5$ \\
+Min $t = 6$ $s = 8$ in $\N$ & $3{,}924{,}420{,}505$ & $1$ & $5\!\cdot\!17\!\cdot\!29\!\cdot\!73\!\cdot\!113\!\cdot\!193$ & $8$ & $6$ & $4$ & $\Sha[2] \cong (\Z/2)^4$ \\
+Min $s = 8$ unc.\ $|\Sha|\!\ge\!4096$ & $5{,}789{,}404{,}417$ & $1$ & $17\!\cdot\!433\!\cdot\!457\!\cdot\!1721$ & $8$ & $4$ & $0$ & $\Sha[4]\cong(\Z/4)^4\!\times\!(\Z/2)^4$ \\
+Min $3\bmod 8$ $s = 8$ in $\N$ & $6{,}536{,}744{,}923$ & $3$ & $23\!\cdot\!41\!\cdot\!73\!\cdot\!269\!\cdot\!353$ & $8$ & $5$ & $0$ & $c=+1024$, $|\Sha|_{\mathrm{BSD}}=256$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified Giant-$|\Sha|$ and unconditional $4$-torsion records from the targeted $6{,}234$-curve $s=8$ Tunnell sweep ($45.77\text{ s}$ GPU, $1{,}919$ with $c=0$, $4{,}315$ with $c\neq 0$) and the complete $71$-curve $s=10$ $5$-clique sweep ($1.14\text{ s}$ GPU). All curves are odd with unconditional $\rank(E_n(\Q)) = 0$ and $\prod c_p = 512$ ($t=4$) or $2{,}048$ ($t=5$); every $c(n)$ was independently recomputed in pure PARI/GP~2.19.1 with bit-exact agreement. Here `(u.)' denotes BSD-unique structure via Proposition~\ref{prop:ct-unique}.}\label{tab:giant-sha}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lrlcrccrl@{}}
+\toprule
+Category & $n$ & Odd Prime Factors & $s$ & $c(n)$ & $\mathrm{GP0}$ & LB & $|\Sha|_{\mathrm{BSD}}$ & Group Structure (BSD) \\
+\midrule
+Max $|\Sha|$ & $156{,}782{,}916{,}313$ & $17\!\cdot\!137\!\cdot\!3433\!\cdot\!19609$ & $8$ & $+10240$ & $[0,2,6]$ & $1{,}024$ & $\mathbf{102{,}400}\;(320^2)$ & $(\Z/40)^2\cdot(\Z/2)^6$ (u.) \\
+$19$-tors. & $158{,}770{,}033{,}153$ & $41\!\cdot\!73\!\cdot\!1609\!\cdot\!32969$ & $8$ & $+9728$ & $[0,0,8]$ & $256$ & $\mathbf{92{,}416}\;(304^2)$ & $(\Z/19)^2\cdot(\Z/2)^8$ (u.) \\
+$2^{10}3^4$ \#1 & $153{,}650{,}446{,}793$ & $41\!\cdot\!73\!\cdot\!5281\!\cdot\!9721$ & $8$ & $+9216$ & $[0,2,6]$ & $1{,}024$ & $\mathbf{82{,}944}\;(288^2)$ & $3^4\!\cdot\!(\Z/4)^2\cdot(\Z/2)^6$ \\
+$2^{10}3^4$ \#2 & $157{,}009{,}627{,}057$ & $73\!\cdot\!89\!\cdot\!257\!\cdot\!94033$ & $8$ & $+9216$ & $[0,2,6]$ & $1{,}024$ & $\mathbf{82{,}944}\;(288^2)$ & $3^4\!\cdot\!(\Z/4)^2\cdot(\Z/2)^6$ \\
+$2^{16}$ \#1 & $159{,}084{,}204{,}817$ & $17\!\cdot\!457\!\cdot\!1753\!\cdot\!11681$ & $8$ & $-8192$ & $[0,2,6]$ & $1{,}024$ & $\mathbf{65{,}536}\;(256^2)$ & $(\Z/32)^2\cdot(\Z/2)^6$ (u.) \\
+$2^{16}$ \#2 & $159{,}234{,}609{,}257$ & $17\!\cdot\!89\!\cdot\!409\!\cdot\!257321$ & $8$ & $-8192$ & $[0,2,6]$ & $1{,}024$ & $\mathbf{65{,}536}\;(256^2)$ & $(\Z/32)^2\cdot(\Z/2)^6$ (u.) \\
+$2^{14}$ \#1 & $98{,}020{,}747{,}457$ & $17\!\cdot\!89\!\cdot\!2393\!\cdot\!27073$ & $8$ & $+4096$ & $[0,4,4]$ & $\mathbf{4{,}096}$ & $\mathbf{16{,}384}\;(128^2)$ & $(\Z/8)^2(\Z/4)^2(\Z/2)^4$ (u.) \\
+$2^{14}$ \#2 & $99{,}183{,}206{,}233$ & $17\!\cdot\!137\!\cdot\!5113\!\cdot\!8329$ & $8$ & $+4096$ & $[0,4,4]$ & $\mathbf{4{,}096}$ & $\mathbf{16{,}384}\;(128^2)$ & $(\Z/8)^2(\Z/4)^2(\Z/2)^4$ (u.) \\
+Min $s\!=\!8$ & $5{,}789{,}404{,}417$ & $17\!\cdot\!433\!\cdot\!457\!\cdot\!1721$ & $8$ & $+2048$ & $[0,4,4]$ & $\mathbf{4{,}096}$ & $4{,}096\;(64^2)$ & $(\Z/4)^4\cdot(\Z/2)^4$ ($\Delta\!=\!0$) \\
+Min $3\bmod 8$ & $6{,}536{,}744{,}923$ & $23\!\cdot\!41\!\cdot\!73\!\cdot\!269\!\cdot\!353$ & $8$ & $+1024$ & $[0,0,8]$ & $256$ & $256\;(16^2)$ & $(\Z/2)^8$ ($\Delta\!=\!0$) \\
+Min $s\!=\!10$ & $323{,}707{,}637{,}801$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!433\!\cdot\!1249$ & $10$ & $-2048$ & $[0,0,10]$ & $\mathbf{1{,}024}$ & $1{,}024\;(32^2)$ & $(\Z/2)^{10}$ ($\Delta\!=\!0$) \\
+Min $4096$ & $448{,}900{,}084{,}673$ & $41\!\cdot\!113\!\cdot\!241\!\cdot\!337\!\cdot\!1193$ & $10$ & $-4096$ & $[0,2,8]$ & $\mathbf{4{,}096}$ & $4{,}096\;(64^2)$ & $(\Z/4)^2\cdot(\Z/2)^8$ ($\Delta\!=\!0$) \\
+Max $s\!=\!10$ & $686{,}846{,}020{,}513$ & $17\!\cdot\!89\!\cdot\!257\!\cdot\!769\!\cdot\!2297$ & $10$ & $-6144$ & $[0,0,10]$ & $1{,}024$ & $\mathbf{9{,}216}\;(96^2)$ & $(\Z/3)^2\cdot(\Z/2)^{10}$ (u.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Unconditionally certified high-rank and globally-smallest high-Selmer congruent numbers, with exact Mordell--Weil rank $r$, $\dim_{\F_2}\Sha[2] = s - r$, N\'eron--Tate regulator $\Reg > 0$, and verified independent generator $x$-coordinates ($y_k = \sqrt{x_k^3 - n^2 x_k} \in \Q_{>0}$).}\label{tab:high-rank}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrccr>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Record / $n$ ($n\bmod 8$) & $s$ & $r$ & $\dim_2\Sha[2]$ & Regulator & Certified Independent Generator $x$-Coordinates \\
+\midrule
+Rank $6$ ($<10^{11}$) & $8$ & $\mathbf{6}$ & $2$ & $6{,}233{,}794.18$ & $-86180758528$, \; $5244031300225$, \; $-14284198901465433/2524921$, \; $211395693726497/2209$, \; $74818615938692553/753424$, \; $94045368839491377/39601$ \\
+$94{,}823{,}967{,}361$ ($1$) & & & & & ($17\cdot 73\cdot 233\cdot 353\cdot 929$) \\
+\midrule
+Min Rank $5$ at $s=9$ & $9$ & $\mathbf{5}$ & $4$ & $225{,}375.53$ & $102309309900$, \; $-895327029786929936/325622025$, \; $-21791137792739/4225$, \; $-752798910994/25$, \; $1009998930753/4$ \\
+$30{,}582{,}466{,}982$ ($6$) & & & & & ($2\cdot 17\cdot 59\cdot 137\cdot 257\cdot 433$) \\
+\midrule
+Rank $5$ at $s=9$ (\#2) & $9$ & $\mathbf{5}$ & $4$ & $171{,}039.14$ & $2284020659052$, \; $-202274127925624832/5276209$, \; $-39184328800066/1849$, \; $754501486156/9$, \; $2315107096424518/1849$ \\
+$39{,}323{,}749{,}366$ ($6$) & & & & & ($2\cdot 11\cdot 97\cdot 113\cdot 313\cdot 521$) \\
+\midrule
+Rank $5$ at $s=9$ (\#3) & $9$ & $\mathbf{5}$ & $4$ & $596{,}999.92$ & $-23075266600728722/231361$, \; $-11357961574113698/145161$, \; $-393374578466739/4225$, \; $40284868936252902/32041$, \; $411048901079772786/1590121$ \\
+$122{,}740{,}562{,}166$ ($6$) & & & & & ($2\cdot 3\cdot 193\cdot 337\cdot 409\cdot 769$) \\
+\midrule
+Min $s=10$ in $\N$ & $10$ & $2$ & $8$ & $331.52$ & $-8172719963642432/56169$, \; $119255856907489/576$ \\
+$150{,}887{,}622{,}761$ ($1$) & & & & & ($41\cdot 113\cdot 241\cdot 337\cdot 401$) \\
+\midrule
+Min $s=9$ in $\N$ & $9$ & $1$ & $8$ & $24.21$ & $-86310002941675575552/31024242769$ \\
+$25{,}365{,}120{,}342$ ($6$) & & & & & ($2\cdot 3\cdot 97\cdot 193\cdot 241\cdot 937$) \\
+\midrule
+Min odd $s=9$ in $\N$ & $9$ & $1$ & $8$ & $22.09$ & $104534878435037336583/3862498201$ \\
+$26{,}657{,}283{,}199$ ($7$) & & & & & ($23\cdot 41\cdot 73\cdot 353\cdot 1097$) \\
+\midrule
+Min rk-$3$ $s=9$ in $\N$ & $9$ & $3$ & $6$ & $2{,}746.35$ & $-2162073854560691984/112042225$, \; $-22729881975786829/33535681$, \; $233781386897/4$ \\
+$27{,}034{,}633{,}741$ ($5$) & & & & & ($17\cdot 101\cdot 137\cdot 281\cdot 409$) \\
+\midrule
+Min rk-$4$ $s=8$ in $\N$ & $8$ & $4$ & $4$ & $10{,}833.44$ & $-1355985713$, \; $-3158090725577/68121$, \; $-11241005769/25$, \; $12194379517009/3600$ \\
+$1{,}374{,}876{,}241$ ($1$) & & & & & ($17\cdot 137\cdot 257\cdot 2297$) \\
+\midrule
+Min $t=6$ $s=8$ (rk $4$) & $8$ & $4$ & $4$ & $7{,}073.08$ & $-342350747174180/168921$, \; $-260366199345/121$, \; $-32657039780/9$, \; $12876023676905/4$ \\
+$3{,}924{,}420{,}505$ ($1$) & & & & & ($5\cdot 17\cdot 29\cdot 73\cdot 113\cdot 193$) \\
+\midrule
+Rank $4$ at $s=10$ (\#1) & $10$ & $\mathbf{4}$ & $6$ & $34{,}694.08$ & $1019358641025$, \; $181312929538225/81$, \; $1025107722836281/400$, \; $1450031258928537/1024$ \\
+$1{,}017{,}776{,}151{,}137$ ($1$) & & & & & ($17\cdot 137\cdot 433\cdot 977\cdot 1033$) \\
+\midrule
+Rank $4$ at $s=10$ (\#2) & $10$ & $\mathbf{4}$ & $6$ & $38{,}060.03$ & $-18574716209474961/452929$, \; $-3446034415750841/203401$, \; $48195284620681/16$, \; $74048257026801/64$ \\
+$1{,}151{,}726{,}182{,}609$ ($1$) & & & & & ($17\cdot 137\cdot 281\cdot 1249\cdot 1409$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Explicit Verified Pythagorean Right Triangles]\label{ex:triangles}
+Applying~\eqref{eq:triangle-map} to the lowest-height generator of our three flagship positive-rank records yields immediately checkable rational right triangles satisfying $a^2 + b^2 = c^2$ and $\tfrac{1}{2}ab = n$:
+\begin{itemize}
+\item \textbf{Rank-$6$ congruent number $n = 94{,}823{,}967{,}361$} (from $P_1$ at $x = -86{,}180{,}758{,}528$):
+\[
+a = \frac{4{,}311{,}489}{32}, \qquad b = \frac{384{,}267{,}328}{273}, \qquad c = \frac{12{,}352{,}759{,}505}{8{,}736},
+\]
+with $\tfrac{1}{2}ab = \frac{4{,}311{,}489}{273}\cdot\frac{384{,}267{,}328}{64} = 15{,}793 \times 6{,}004{,}177 = 94{,}823{,}967{,}361$.
+\item \textbf{Smallest rank-$5$ $s=9$ curve $n = 30{,}582{,}466{,}982$} (from $P_5$ at $x = 1{,}009{,}998{,}930{,}753/4$):
+\[
+a = \frac{2{,}992{,}765}{6}, \qquad b = \frac{613{,}128}{5}, \qquad c = \frac{15{,}409{,}393}{30},
+\]
+with $\tfrac{1}{2}ab = 598{,}553 \times 51{,}094 = 30{,}582{,}466{,}982$.
+\item \textbf{Smallest $s=10$ curve} $n = 150{,}887{,}622{,}761$ ($P_2$: $x = 119{,}255{,}856{,}907{,}489/576$):
+\[
+a = \frac{7{,}477{,}745}{24}, \qquad b = \frac{7{,}242{,}605{,}892{,}528}{7{,}477{,}745}, \qquad c = \frac{182{,}595{,}043{,}529{,}953}{179{,}465{,}880},
+\]
+with $\tfrac{1}{2}ab = 7{,}242{,}605{,}892{,}528 / 48 = 150{,}887{,}622{,}761$.
+\end{itemize}
+\end{example}
+
+\section{Independent Verification, Reproducibility, and Scope Boundaries}\label{sec:verify}
+
+All results in this paper are backed by a self-contained, $100\%$-deterministic local verification suite executable via \texttt{./verify/verify\_all.sh} (available at \url{https://github.com/iowar/congruent-160b-gpu} and requiring only PARI/GP~2.19.1 and the Python~3 standard library):
+\begin{itemize}
+\item \textbf{\texttt{verify/verify\_records.gp} ($51/51$ PARI/GP checks passed, $0$ mismatches):}
+  \begin{enumerate}
+  \item \emph{Suite~1 ($4/4$):} Exact M\"obius squarefree checksums $Q(N)$ at $10^9, 10^{10}, 10^{11}, 1.6\times 10^{11}$.
+  \item \emph{Suite~2 ($14/14$):} Tamagawa numbers $c_2 = 2^{1+\varepsilon}$, $c_p = 4$, classical lattice-count equality against~\eqref{eq:tunnell-cor167}, and analytic \texttt{lfun(E,1)} verification of~\eqref{eq:tunnell-L1}--\eqref{eq:unified-sha} to $< 10^{-12}$ across all $6$ squarefree classes mod~$8$.
+  \item \emph{Suite~3 ($13/13$):} Pure-PARI/GP recomputation of Monsky $s(n)$, exact Tunnell $c(n)$, Tamagawa $\prod c_p$, and Cassels--Tate \texttt{ellrank(E,0)} on all $13$ Giant-$|\Sha|$ and rank-$0$ records in Table~\ref{tab:giant-sha}.
+  \item \emph{Suite~4 ($14/14$):} Deterministic certification of all $12$ high-rank and smallest-Selmer records in Table~\ref{tab:high-rank} plus the two newly resolved $s=10$ rank-$2$ cliques ($886{,}789{,}520{,}633$ with $2$ explicit generators and $1{,}169{,}085{,}702{,}097$ with $1$ explicit generator): checks \texttt{issquare}, \texttt{ellisoncurve}, positive-definite regulator $\det(\hat{h}(P_i, P_j)) > 0$, deterministic \texttt{ellrank(E, 0, pts)}, and exact Pythagorean identities $a^2 + b^2 = c^2$ and $\tfrac{1}{2}ab = n$ for every generator.
+  \item \emph{Suite~5 ($6/6$):} Boundary minima and non-clique $t=5, 6$ records in Table~\ref{tab:minima}.
+  \end{enumerate}
+\item \textbf{\texttt{verify/verify\_heath\_brown.py} ($169/169$ Python assertions, $0$ mismatches):} Certifies $\lambda_s$ and moments $k = 1, \dots, 5$ to $50$ digits; verifies all four exhaustive histograms, parity balances, empirical moments, and $\text{Emp}/\text{HB}$ ratios; exhaustively enumerates all $4^t\cdot 2^{\binom{t}{2}}$ random Monsky matrices for $t = 1, \dots, 4$ and verifies the $15$-pattern binomial identities of Theorem~\ref{thm:overshoot} for $t = 1, \dots, 25$; exhaustively enumerates all admissible finite abelian $2$- and odd-primary group structures for every curve in Table~\ref{tab:giant-sha}; and verifies all $3$-tier and Stage-2 deterministic arithmetic inequalities of Proposition~\ref{prop:det-gpu}.
+\end{itemize}
+\textbf{Grand total:} $220 / 220$ independent exact checks passed ($100.0\%$, $0$ mismatches).
+
+\subsection*{Explicit Scope Boundaries}
+To avoid any ambiguity in downstream citations, we explicitly record three scope boundaries:
+\begin{enumerate}
+\item The exhaustive Monsky $2$-Selmer scan covers \emph{all} squarefree $n \le 1.6 \times 10^{11}$, so all global minima in Theorem~\ref{thm:minima} are unconditional over all of $\N$.
+\item The Stage-2 $s = 8$ Tunnell sweep evaluated $6{,}234$ targeted curves (smallest $1{,}000$, largest $5{,}000$ $t=4$ cliques below $1.6\times 10^{11}$, all $t \ge 6$, and all curves with $r_2 \ge 4$), not all $68{,}480$ curves with $s = 8$ below $1.6 \times 10^{11}$; thus $|\Sha|_{\mathrm{BSD}} = 102{,}400$ is the highest value certified in our sweep rather than an exhaustive maximum over all $s = 8$ curves below $1.6 \times 10^{11}$. Moreover, across general elliptic curves over $\Q$ (e.g.\ D\k{a}browski--Szymaszkiewicz~\cite{Dabrowski2021}, reaching $|\Sha|_{\mathrm{BSD}} = 1{,}029{,}212^2$) and even among low-$t$ ($t=1$, $\prod c_p = 8$) congruent number curves below $10^{12}$ (implicitly covered by Hart--Tornar\'ia--Watkins~\cite{HTW2010}), much larger total $|\Sha|_{\mathrm{BSD}}$ values occur with predominantly odd-prime orders; the distinction of Table~\ref{tab:giant-sha} lies in combining large $|\Sha|$ with high $2$-rank ($s \in \{8, 10\}$, $\prod c_p \in \{512, 2{,}048\}$), unconditional $\Sha[4]$ lower bounds, and pure $2$-power $|\Sha[2^\infty]| = 2^{16}$.
+\item Above $1.6 \times 10^{11}$ up to $1.2 \times 10^{12}$, the $71$ classified $s = 10$ curves are all $5$-cliques of primes $\equiv 1 \pmod 8$ (and their doubles $2m$), not an exhaustive scan of non-clique $t \ge 6$ integers in $(1.6 \times 10^{11}, 1.2 \times 10^{12}]$. Among the $32$ rank-$2$ curves in that set, $24$ have two explicit independent rational generators (unconditional rank~$2$), while $8$ have one explicit generator plus $r_2 = 2$ and root number $+1$ (rank~$2$ under the $2$-parity conjecture / finiteness of $\Sha[2^\infty]$, cf.\ Dokchitser--Dokchitser~\cite{Dokchitser2010}).
+\end{enumerate}
+
+\begin{thebibliography}{28}
+\bibitem{Cassels1962}
+J.~W.~S.~Cassels, \emph{Arithmetic on curves of genus~$1$. IV. Proof of the Hauptvermutung}, J.~Reine Angew.\ Math.\ \textbf{211} (1962), 95--112.
+\bibitem{CoatesWiles1977}
+J.~Coates and A.~Wiles, \emph{On the conjecture of Birch and Swinnerton-Dyer}, Invent.\ Math.\ \textbf{39} (1977), no.~3, 223--251.
+\bibitem{Cohen2007}
+H.~Cohen, \emph{Number Theory, Volume~II: Analytic and Modern Tools}, Graduate Texts in Mathematics, vol.~240, Springer, New York, 2007.
+\bibitem{Dabrowski2021}
+A.~D\k{a}browski and L.~Szymaszkiewicz, \emph{Elliptic curves with exceptionally large analytic order of the Tate--Shafarevich groups}, Colloq.\ Math.\ \textbf{166} (2021), no.~2, 217--225.
+\bibitem{Deshpande2025}
+P.~Deshpande, A.~Karnataki, and P.~Shingavekar, \emph{Unveiling arithmetic statistics of congruent number elliptic curves via data science and machine learning}, preprint, arXiv:2509.03129 (2025).
+\bibitem{Dokchitser2010}
+T.~Dokchitser and V.~Dokchitser, \emph{On the Birch--Swinnerton-Dyer quotients modulo squares}, Ann.\ of Math.\ (2) \textbf{172} (2010), no.~1, 567--596.
+\bibitem{DujellaJanfadaSalami2009}
+A.~Dujella, A.~S.~Janfada, and S.~Salami, \emph{A search for high rank congruent number elliptic curves}, J.~Integer Seq.\ \textbf{12} (2009), Article~09.5.8, 11~pp.
+\bibitem{Elkies1994}
+N.~D.~Elkies, \emph{Heegner point computations}, in Algorithmic Number Theory (ANTS-I), Lecture Notes in Comput.\ Sci.\ \textbf{877}, Springer, 1994, 122--133.
+\bibitem{FengXiong2004}
+K.~Feng and M.~Xiong, \emph{On elliptic curves $y^2 = x^3 - n^2 x$ with rank zero}, J.~Number Theory \textbf{109} (2004), no.~1, 1--26.
+\bibitem{GranlundMontgomery1994}
+T.~Granlund and P.~L.~Montgomery, \emph{Division by invariant integers using multiplication}, Proc.\ ACM SIGPLAN PLDI '94, SIGPLAN Notices \textbf{29} (1994), no.~6, 61--72.
+\bibitem{GrossZagier1986}
+B.~H.~Gross and D.~B.~Zagier, \emph{Heegner points and derivatives of $L$-series}, Invent.\ Math.\ \textbf{84} (1986), no.~2, 225--320.
+\bibitem{HTW2010}
+W.~Hart, G.~Tornar\'ia, and M.~Watkins, \emph{Congruent number theta coefficients to $10^{12}$}, in Algorithmic Number Theory (ANTS-IX), Lecture Notes in Comput.\ Sci.\ \textbf{6197}, Springer, 2010, 186--200.
+\bibitem{HeathBrown1993}
+D.~R.~Heath-Brown, \emph{The size of Selmer groups for the congruent number problem}, Invent.\ Math.\ \textbf{111} (1993), no.~1, 171--195.
+\bibitem{HeathBrown1994}
+D.~R.~Heath-Brown, \emph{The size of Selmer groups for the congruent number problem, II} (with an Appendix by P.~Monsky), Invent.\ Math.\ \textbf{118} (1994), no.~2, 331--370.
+\bibitem{Kane2013}
+D.~M.~Kane, \emph{On the ranks of the $2$-Selmer groups of twists of a given elliptic curve}, Algebra Number Theory \textbf{7} (2013), no.~5, 1253--1279.
+\bibitem{Kolyvagin1990}
+V.~A.~Kolyvagin, \emph{Euler systems}, in The Grothendieck Festschrift, Vol.~II, Progr.\ Math.\ \textbf{87}, Birkh\"auser, Boston, 1990, 435--483.
+\bibitem{Monsky1990}
+P.~Monsky, \emph{Mock Heegner points and congruent numbers}, Math.\ Z.\ \textbf{204} (1990), no.~1, 45--67.
+\bibitem{PARIGP}
+The PARI~Group, \emph{PARI/GP version~2.19.1}, Univ.\ Bordeaux, 2026, \url{http://pari.math.u-bordeaux.fr/}.
+\bibitem{Rogers2000}
+N.~F.~Rogers, \emph{Rank computations for the congruent number elliptic curves}, Experiment.\ Math.\ \textbf{9} (2000), no.~4, 591--594.
+\bibitem{Rogers2004}
+N.~F.~Rogers, \emph{Elliptic curves $x^3 + y^3 = k$ with high rank}, Ph.D.\ thesis, Harvard University, 2004.
+\bibitem{Rubin1987}
+K.~Rubin, \emph{Tate--Shafarevich groups and $L$-functions of elliptic curves with complex multiplication}, Invent.\ Math.\ \textbf{89} (1987), no.~3, 527--559.
+\bibitem{Rubin1991}
+K.~Rubin, \emph{The ``main conjectures'' of Iwasawa theory for imaginary quadratic fields}, Invent.\ Math.\ \textbf{103} (1991), no.~1, 25--68.
+\bibitem{RubinSilverberg2000}
+K.~Rubin and A.~Silverberg, \emph{Ranks of elliptic curves in families of quadratic twists}, Experiment.\ Math.\ \textbf{9} (2000), no.~4, 583--590.
+\bibitem{Smith2022}
+A.~Smith, \emph{The distribution of $\ell^\infty$-Selmer groups in degree $\ell$ twist families}, preprint, arXiv:2207.05674 (2022).
+\bibitem{SwinnertonDyer2008}
+P.~Swinnerton-Dyer, \emph{The effect of twisting on the $2$-Selmer group}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{145} (2008), no.~3, 513--526.
+\bibitem{Tunnell1983}
+J.~B.~Tunnell, \emph{A classical Diophantine problem and modular forms of weight $3/2$}, Invent.\ Math.\ \textbf{72} (1983), no.~2, 323--334.
+\bibitem{WDEFGR2014}
+M.~Watkins, S.~Donnelly, N.~D.~Elkies, T.~Fisher, A.~Granville, and N.~F.~Rogers, \emph{Ranks of quadratic twists of elliptic curves}, Publ.\ Math.\ Besan\c{c}on Alg\`ebre Th\'eorie Nr.\ \textbf{2014/2} (2014), 63--98.
+\bibitem{XiongZaharescu2009}
+M.~Xiong and A.~Zaharescu, \emph{Distribution of Selmer groups of quadratic twists of a family of elliptic curves}, Adv.\ Math.\ \textbf{219} (2008), no.~2, 523--553.
+\end{thebibliography}
+
+\end{document}

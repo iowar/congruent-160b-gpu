@@ -1,0 +1,25 @@
+# Build artifacts
+build/
+congruent_160b_gpu
+*.o
+*.out
+
+# Temporary scan outputs
+scan_*.json
+tunnell_results.json
+s8_*.txt
+
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Distribution tarballs & OS files
+dist/
+.DS_Store
+__pycache__/
+*.pyc

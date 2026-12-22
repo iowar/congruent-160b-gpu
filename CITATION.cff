@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, dataset, or manuscript in your research, please cite it as below."
+title: "Exhaustive 2-Selmer Distribution, Large 2-Primary Tate-Shafarevich Groups, and High-Rank Congruent Numbers up to 1.6 × 10^11"
+type: software
+authors:
+  - alias: "iowar"
+    name-particle: ""
+    family-names: "iowar"
+    email: "34816459+iowar@users.noreply.github.com"
+repository-code: "https://github.com/iowar/congruent-160b-gpu"
+url: "https://github.com/iowar/congruent-160b-gpu"
+license: "LicenseRef-MITNC-1.0"
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - congruent numbers
+  - elliptic curves
+  - 2-Selmer group
+  - Monsky matrix
+  - Tate-Shafarevich group
+  - Tunnell theorem
+  - Birch and Swinnerton-Dyer conjecture
+  - Heath-Brown distribution
+  - CUDA
+  - computational number theory
