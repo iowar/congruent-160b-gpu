@@ -503,7 +503,7 @@ $\infty$ & --- & $3.00000$ & $3.00000$ & --- & --- & $1\times$ & $15.0000$ \\
 \end{tabular}
 \end{table}
 
-Theorem~\ref{thm:overshoot} and Table~\ref{tab:finite-t} completely clarify the finite-$X$ regime observed at $X = 1.6 \times 10^{11}$:
+Theorem~\ref{thm:overshoot} and Table~\ref{tab:finite-t} identify the primary random-matrix mechanisms underlying the finite-$X$ overshoot observed at $X = 1.6 \times 10^{11}$, while also clarifying where small-prime arithmetic bias modifies the quantitative level:
 \begin{enumerate}
 \item \textbf{Block-Diagonal Clique Overshoot:} Because $s = 2t$ is attained by a mutual-QR $t$-clique of primes $\equiv 1 \pmod 8$ with probability $4^{-t}\cdot 2^{-\binom{t}{2}} = 2^{-t(t+3)/2}$ (versus $\lambda_{2t} \asymp 2^{-2t^2 + t}$), the $t=4$ clique density $2^{-14}$ exceeds $\lambda_8$ by $2.27 \times 10^4\times$, and the $t=5$ clique density $2^{-20}$ exceeds $\lambda_{10}$ by $4.62 \times 10^7\times$. This directly drives our observed $261\times$ ($s=8$), $210\times$ ($s=9$), and $499\times$ ($s=10$) excesses over $\lambda_s$.
 \item \textbf{Chebyshev Small-Prime Bias:} Averaging~\eqref{eq:Et-odd}--\eqref{eq:Et-even} uniformly modulo~$8$ via Selberg--Delange gives $\mathbb{E}[2^s] \approx 3.79$ at $X = 1.6\times 10^{11}$ (peaking near $4.00$ around $X \approx 10^{50}$). The observed empirical mean $3.2112$ sits $\sim 0.58$ lower because the smallest prime $\equiv 1 \pmod 8$ is $17$ (versus $3, 5, 7$ for the other three classes), suppressing the effective weight of $1 \pmod 8$ prime divisors at moderate $X$ while still leaving $\mathbb{E}[2^s]$ strictly above $3$ and climbing across $10^9 \to 1.6\times 10^{11}$.
@@ -540,10 +540,10 @@ Min odd $s = 9$ ($7\bmod 8$) & $26{,}657{,}283{,}199$ & $7$ & $23\!\cdot\!41\!\c
 Min $5\bmod 8$ \& rk-$3$ $s=9$ & $27{,}034{,}633{,}741$ & $5$ & $17\!\cdot\!101\!\cdot\!137\!\cdot\!281\!\cdot\!409$ & $9$ & $5$ & $3$ & $\Sha[2] \cong (\Z/2)^6$ \\
 Min rank-$5$ $s = 9$ in $\N$ & $30{,}582{,}466{,}982$ & $6$ & $2\!\cdot\!17\!\cdot\!59\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $9$ & $5$ & $5$ & $\Sha[2] \cong (\Z/2)^4$ \\
 Min $t = 6$ $s = 9$ in $\N$ & $87{,}337{,}217{,}885$ & $5$ & $5\!\cdot\!17\!\cdot\!73\!\cdot\!193\!\cdot\!233\!\cdot\!313$ & $9$ & $6$ & $3$ & Non-clique $t=6$ \\
-Min $s = 8$ ($1\bmod 8$) & $259{,}173{,}449$ & $1$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $8$ & $4$ & $0$ & $c=-512$, $|\Sha|_{\mathrm{BSD}}=256$ \\
+Min $s = 8$ ($1\bmod 8$) & $259{,}173{,}449$ & $1$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $8$ & $4$ & $2$ & $c=0$, $\Sha[2]\cong (\Z/2)^6$ \\
 Min $s = 8$ ($2\bmod 8$) & $518{,}346{,}898$ & $2$ & $2\!\cdot\!17\!\cdot\!137\!\cdot\!257\!\cdot\!433$ & $8$ & $4$ & $2$ & $c=0$, $\Sha[2]\cong (\Z/2)^6$ \\
 Min rank-$4$ $s = 8$ in $\N$ & $1{,}374{,}876{,}241$ & $1$ & $17\!\cdot\!137\!\cdot\!257\!\cdot\!2297$ & $8$ & $4$ & $4$ & $\Sha[2] \cong (\Z/2)^4$ \\
-Min $t = 5$ $s = 8$ in $\N$ & $1{,}714{,}798{,}145$ & $1$ & $5\!\cdot\!41\!\cdot\!61\!\cdot\!241\!\cdot\!569$ & $8$ & $5$ & $0$ & Non-clique $t=5$ \\
+Min $t = 5$ $s = 8$ in $\N$ & $1{,}714{,}798{,}145$ & $1$ & $5\!\cdot\!41\!\cdot\!61\!\cdot\!241\!\cdot\!569$ & $8$ & $5$ & $2$ & $c=0$, non-clique $t=5$ \\
 Min $t = 6$ $s = 8$ in $\N$ & $3{,}924{,}420{,}505$ & $1$ & $5\!\cdot\!17\!\cdot\!29\!\cdot\!73\!\cdot\!113\!\cdot\!193$ & $8$ & $6$ & $4$ & $\Sha[2] \cong (\Z/2)^4$ \\
 Min $s = 8$ unc.\ $|\Sha|\!\ge\!4096$ & $5{,}789{,}404{,}417$ & $1$ & $17\!\cdot\!433\!\cdot\!457\!\cdot\!1721$ & $8$ & $4$ & $0$ & $\Sha[4]\cong(\Z/4)^4\!\times\!(\Z/2)^4$ \\
 Min $3\bmod 8$ $s = 8$ in $\N$ & $6{,}536{,}744{,}923$ & $3$ & $23\!\cdot\!41\!\cdot\!73\!\cdot\!269\!\cdot\!353$ & $8$ & $5$ & $0$ & $c=+1024$, $|\Sha|_{\mathrm{BSD}}=256$ \\
@@ -553,7 +553,7 @@ Min $3\bmod 8$ $s = 8$ in $\N$ & $6{,}536{,}744{,}923$ & $3$ & $23\!\cdot\!41\!\
 
 \begin{table}[htbp]
 \centering
-\caption{Certified Giant-$|\Sha|$ and unconditional $4$-torsion records from the targeted $6{,}234$-curve $s=8$ Tunnell sweep ($45.77\text{ s}$ GPU, $1{,}919$ with $c=0$, $4{,}315$ with $c\neq 0$) and the complete $71$-curve $s=10$ $5$-clique sweep ($1.14\text{ s}$ GPU). All curves are odd with unconditional $\rank(E_n(\Q)) = 0$ and $\prod c_p = 512$ ($t=4$) or $2{,}048$ ($t=5$); every $c(n)$ was independently recomputed in pure PARI/GP~2.19.1 with bit-exact agreement. Here `(u.)' denotes BSD-unique structure via Proposition~\ref{prop:ct-unique}.}\label{tab:giant-sha}
+\caption{Certified large $2$-primary $|\Sha|$ and unconditional $4$-torsion records from the targeted $6{,}234$-curve $s=8$ Tunnell sweep ($45.77\text{ s}$ GPU, $1{,}919$ with $c=0$, $4{,}315$ with $c\neq 0$) and the complete $71$-curve $s=10$ $5$-clique sweep ($1.14\text{ s}$ GPU). All curves are odd with unconditional $\rank(E_n(\Q)) = 0$ and $\prod c_p = 512$ ($t=4$) or $2{,}048$ ($t=5$); every $c(n)$ was independently recomputed in pure PARI/GP~2.19.1 with bit-exact agreement. Here `(u.)' denotes BSD-unique structure via Proposition~\ref{prop:ct-unique}.}\label{tab:giant-sha}
 \scriptsize
 \setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}lrlcrccrl@{}}
@@ -657,7 +657,7 @@ All results in this paper are backed by a self-contained, $100\%$-deterministic 
   \item \emph{Suite~2 ($14/14$):} Tamagawa numbers $c_2 = 2^{1+\varepsilon}$, $c_p = 4$, classical lattice-count equality against~\eqref{eq:tunnell-cor167}, and analytic \texttt{lfun(E,1)} verification of~\eqref{eq:tunnell-L1}--\eqref{eq:unified-sha} to $< 10^{-12}$ across all $6$ squarefree classes mod~$8$.
   \item \emph{Suite~3 ($13/13$):} Pure-PARI/GP recomputation of Monsky $s(n)$, exact Tunnell $c(n)$, Tamagawa $\prod c_p$, and Cassels--Tate \texttt{ellrank(E,0)} on all $13$ Giant-$|\Sha|$ and rank-$0$ records in Table~\ref{tab:giant-sha}.
   \item \emph{Suite~4 ($14/14$):} Deterministic certification of all $12$ high-rank and smallest-Selmer records in Table~\ref{tab:high-rank} plus the two newly resolved $s=10$ rank-$2$ cliques ($886{,}789{,}520{,}633$ with $2$ explicit generators and $1{,}169{,}085{,}702{,}097$ with $1$ explicit generator): checks \texttt{issquare}, \texttt{ellisoncurve}, positive-definite regulator $\det(\hat{h}(P_i, P_j)) > 0$, deterministic \texttt{ellrank(E, 0, pts)}, and exact Pythagorean identities $a^2 + b^2 = c^2$ and $\tfrac{1}{2}ab = n$ for every generator.
-  \item \emph{Suite~5 ($6/6$):} Boundary minima and non-clique $t=5, 6$ records in Table~\ref{tab:minima}.
+  \item \emph{Suite~5 ($6/6$):} Boundary minima and non-clique $t=5, 6$ records in Table~\ref{tab:minima}, including exact Tunnell $c(n) = 0$ checks, explicit rational generators, regulators, \texttt{ellrank(E, 0, pts)}, and Pythagorean triangles for every boundary curve.
   \end{enumerate}
 \item \textbf{\texttt{verify/verify\_heath\_brown.py} ($169/169$ Python assertions, $0$ mismatches):} Certifies $\lambda_s$ and moments $k = 1, \dots, 5$ to $50$ digits; verifies all four exhaustive histograms, parity balances, empirical moments, and $\text{Emp}/\text{HB}$ ratios; exhaustively enumerates all $4^t\cdot 2^{\binom{t}{2}}$ random Monsky matrices for $t = 1, \dots, 4$ and verifies the $15$-pattern binomial identities of Theorem~\ref{thm:overshoot} for $t = 1, \dots, 25$; exhaustively enumerates all admissible finite abelian $2$- and odd-primary group structures for every curve in Table~\ref{tab:giant-sha}; and verifies all $3$-tier and Stage-2 deterministic arithmetic inequalities of Proposition~\ref{prop:det-gpu}.
 \end{itemize}

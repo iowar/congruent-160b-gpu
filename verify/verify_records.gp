@@ -256,23 +256,40 @@ printf("\n=== [SUITE 4] HIGH-RANK & SMALLEST-SELMER RECORDS (DETERMINISTIC GENER
   );
 }
 
-printf("\n=== [SUITE 5] BOUNDARY MINIMA & NON-CLIQUE s=8, s=9, s=10 RECORDS ===\n");
+printf("\n=== [SUITE 5] BOUNDARY MINIMA & NON-CLIQUE s=8, s=9, s=10 RECORDS (EXACT TUNNELL + RANK + GENERATORS) ===\n");
 {
-  /* [n, exp_s, exp_t, label] */
+  /* [n, exp_s, exp_t, exp_r, exp_sha2, check_tunnell_zero, [x_coords], label] */
   my(brecs = [
-    [   259173449,  8, 4, "GLOBALLY_SMALLEST_s8_1MOD8 (17*137*257*433)"],
-    [   518346898,  8, 4, "GLOBALLY_SMALLEST_s8_2MOD8 (2 * 259173449)"],
-    [  1714798145,  8, 5, "GLOBALLY_SMALLEST_t5_s8"],
-    [ 87337217885,  9, 6, "SMALLEST_t6_s9_IN_N (non-clique, rank=3)"],
-    [156029546285,  9, 6, "SECOND_t6_s9_BELOW_160B (non-clique, rank=3)"],
-    [301775245522, 10, 5, "SMALLEST_EVEN_s10_CLIQUE (2 * 150887622761)"]
+    [   259173449,  8, 4, 2, 6, 1, [-1232991427088/4761, -28462690368/121], "GLOBALLY_SMALLEST_s8_1MOD8 (17*137*257*433)"],
+    [   518346898,  8, 4, 2, 6, 1, [-6030925208825058/18292729, 10190959188129/10000], "GLOBALLY_SMALLEST_s8_2MOD8 (2 * 259173449)"],
+    [  1714798145,  8, 5, 2, 6, 1, [-82686331897235600/75012921, -7420861584/49], "GLOBALLY_SMALLEST_t5_s8 (non-clique, rank=2)"],
+    [ 87337217885,  9, 6, 3, 6, 0, [-128759108347844/1681, -8854869380004/121, 9478938388165/9], "SMALLEST_t6_s9_IN_N (non-clique, rank=3)"],
+    [156029546285,  9, 6, 3, 6, 0, [-6073488989660644/2380849, -2383756996323716/741321, 7765097368225/4], "SECOND_t6_s9_BELOW_160B (non-clique, rank=3)"],
+    [301775245522, 10, 5, 2, 8, 1, [-57114476751203382742889254692378688/201926135215288135685929, -533712456624316672/23512801], "SMALLEST_EVEN_s10_CLIQUE (2 * 150887622761)"]
   ]);
   for(i=1, #brecs,
-    my(n = brecs[i][1], exp_s = brecs[i][2], exp_t = brecs[i][3], lbl = brecs[i][4]);
+    my(n = brecs[i][1], exp_s = brecs[i][2], exp_t = brecs[i][3],
+       exp_r = brecs[i][4], exp_sha2 = brecs[i][5], chk_c = brecs[i][6],
+       xs = brecs[i][7], lbl = brecs[i][8]);
     my(s_gp = monsky_s(n), t_gp = #factor(if(n%2==0, n/2, n))[,1]);
     if(s_gp != exp_s || t_gp != exp_t, error("Boundary record mismatch on ", n));
-    printf("  [PASS] %-48s | n=%13d (m8=%d) = %Ps | s=%2d t=%d\n",
-           lbl, n, n%8, factor(n)[,1]~, s_gp, t_gp);
+    if(chk_c && tunnell_c_gp(n) != 0, error("Boundary Tunnell c(n) != 0 on ", n));
+    my(E = ellinit([0, 0, 0, -n^2, 0]), pts = vector(#xs));
+    for(k=1, #xs,
+      my(x = xs[k], y2 = x^3 - n^2*x);
+      if(!issquare(y2, &y), error("Non-square y^2 on boundary curve ", n));
+      pts[k] = [x, y];
+      if(!ellisoncurve(E, pts[k]), error("Point not on curve ", n));
+      my(a = abs((x^2 - n^2)/y), b = abs(2*n*x/y), c = abs((x^2 + n^2)/y));
+      if(a^2 + b^2 != c^2 || a*b/2 != n, error("Right triangle check failed on boundary ", n));
+    );
+    my(reg = matdet(ellheightmatrix(E, pts)));
+    if(reg <= 0, error("Height matrix not positive definite on boundary ", n));
+    my(r = ellrank(E, 0, pts));
+    if(r[1] != exp_r || r[2] != exp_r || r[3] != exp_sha2,
+       error("Boundary ellrank(E,0,pts) mismatch on ", n, ": got ", r));
+    printf("  [PASS] %-48s | n=%13d (m8=%d) s=%2d t=%d r=[%d,%d] sha2=%d c=0 Reg=%10.2f\n",
+           lbl, n, n%8, s_gp, t_gp, r[1], r[2], r[3], reg);
     total_pass++;
   );
 }
