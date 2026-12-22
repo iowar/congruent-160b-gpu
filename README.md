@@ -2,6 +2,7 @@
 
 **Exhaustive 2-Selmer Distribution, Large 2-Primary Tate–Shafarevich Groups, and High-Rank Congruent Numbers up to $1.6 \times 10^{11}$**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25514004.svg)](https://doi.org/10.5281/zenodo.25514004)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 [![Verification: 220/220 PARI/GP + Python](https://img.shields.io/badge/Verified-220%2F220%20PARI%2FGP%20%2B%20Python-brightgreen.svg)](verify/verify_all.sh)
 [![CUDA: 0 B Spills](https://img.shields.io/badge/CUDA%20sm__86-0%20B%20Spills%20%7C%202.99%20G%20ints%2Fs-76B900.svg)](src/monsky_engine.cu)
@@ -155,6 +156,9 @@ See [`CITATION.cff`](CITATION.cff) or use:
   title        = {Exhaustive 2-Selmer Distribution, Large 2-Primary Tate--Shafarevich Groups, and High-Rank Congruent Numbers up to $1.6 \times 10^{11}$},
   year         = {2026},
   month        = dec,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25514004},
+  url          = {https://doi.org/10.5281/zenodo.25514004},
   howpublished = {\url{https://github.com/iowar/congruent-160b-gpu}},
   note         = {Zero-spill CUDA engine, certified dataset, and PARI/GP verification suite}
 }
